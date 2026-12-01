@@ -1,0 +1,96 @@
+<view class="container">
+  <view class="head">
+    <view class="head-left">
+      <view class="hi">今天也要好好吃饭</view>
+      <view class="date">{{dateLabel}}</view>
+    </view>
+    <view class="bowl">🍚</view>
+  </view>
+
+  <view class="card ring-card">
+    <ring-chart value="{{amount}}" max="{{budget}}" label="今日花销" unit="¥" sub="{{'预算 ¥' + budget}}" />
+    <view class="ring-foot">
+      <view class="left-note {{over ? 'over' : ''}}">{{leftText}}</view>
+      <view class="kcal-chip" bindtap="goCalendar">
+        <text class="kcal-dot"></text>今日热量 {{kcal}} / {{kcalTarget}} kcal
+      </view>
+    </view>
+  </view>
+
+  <view class="reward-card">
+    <view class="rc-left">
+      <view class="rc-title">今天吃好料了吗</view>
+      <view class="rc-sub">{{todayReward ? '已经奖励自己 ' + todayReward + ' 次' : '还没有，想喝点什么？'}}</view>
+    </view>
+    <view class="rc-btn" bindtap="addReward">🧋 记一杯</view>
+  </view>
+
+  <view class="quick" wx:if="{{favs.length}}">
+    <view class="quick-head">
+      <text class="quick-title">常吃的一键记</text>
+      <text class="quick-hint">在「我的」里可增删</text>
+    </view>
+    <scroll-view scroll-x class="quick-scroll" show-scrollbar="{{false}}">
+      <view class="quick-chip" wx:for="{{favs}}" wx:key="name" data-index="{{index}}" bindtap="quickAdd">
+        <text class="qc-name">{{item.name}}</text>
+        <text class="qc-meta">¥{{item.price}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="card list-card">
+    <view class="list-head">
+      <view class="list-title">今日流水</view>
+      <view class="list-total">共 {{records.length}} 笔</view>
+    </view>
+
+    <view wx:if="{{!records.length}}" class="empty">
+      <view class="empty-emoji">🥣</view>
+      <view class="empty-text">今天还没记账，第一笔是什么？</view>
+    </view>
+
+    <view class="rec" wx:for="{{records}}" wx:key="id" data-index="{{index}}" bindtap="editRecord">
+      <view class="rec-emoji">{{item.emoji}}</view>
+      <view class="rec-main">
+        <view class="rec-name">
+          {{item.name}}
+          <text class="reward-flag" wx:if="{{item.isReward}}">好料</text>
+        </view>
+        <view class="rec-meta">{{item.mealLabel}} · {{item.time}}<text wx:if="{{item.kcalText}}"> · {{item.kcalText}} kcal</text></view>
+      </view>
+      <view class="rec-right">
+        <view class="rec-amount">¥{{item.priceText}}</view>
+        <view class="rec-arrow">›</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="week-strip">
+    <view class="ws-item">
+      <view class="ws-num">¥{{weekAmount}}</view>
+      <view class="ws-label">本周花销</view>
+    </view>
+    <view class="ws-sep"></view>
+    <view class="ws-item">
+      <view class="ws-num">{{weekReward}}<text class="ws-sub">/{{rewardQuota}}</text></view>
+      <view class="ws-label">本周好料</view>
+    </view>
+    <view class="ws-sep"></view>
+    <view class="ws-item">
+      <view class="ws-num">{{kcalAvg}}</view>
+      <view class="ws-label">日均热量</view>
+    </view>
+  </view>
+</view>
+
+<view class="fab" bindtap="openSheet">＋ 记一笔</view>
+
+<entry-sheet
+  visible="{{sheetVisible}}"
+  date="{{pendingDate}}"
+  record="{{editing}}"
+  preset="{{presetReward ? 'reward' : ''}}"
+  settings="{{settings}}"
+  bind:close="onSheetClose"
+  bind:saved="onSaved"
+/>

@@ -1,0 +1,46 @@
+{
+  "@platforms": ["android"],
+  "id": "DDJZ2026",
+  "name": "顿顿记账",
+  "version": {
+    "name": "1.0.0",
+    "code": "100"
+  },
+  "description": "一顿饭记两个账：金额是主账，热量是副账。好料日历，记下每一次奖励自己。",
+  "launch_path": "index.html",
+  "developer": {
+    "name": "",
+    "email": "",
+    "url": ""
+  },
+  "icons": {
+    "72": "icon-72.png",
+    "96": "icon-96.png",
+    "144": "icon-144.png",
+    "192": "icon-192.png"
+  },
+  "screenOrientation": ["portrait-primary"],
+  "plus": {
+    "runmode": "normal",
+    "signature": "",
+    "statusbar": {
+      "immersed": false,
+      "style": "dark",
+      "background": "#FFF8F2"
+    },
+    "splashscreen": {
+      "autoclose": true,
+      "waiting": true
+    },
+    "popGesture": "none",
+    "distribute": {
+      "orientation": ["portrait-primary"],
+      "google": {
+        "abiFilters": ["armeabi-v7a", "arm64-v8a"],
+        "minSdkVersion": 23,
+        "targetSdkVersion": 30,
+        "permissions": []
+      }
+    }
+  }
+}

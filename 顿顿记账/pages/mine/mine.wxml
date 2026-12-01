@@ -1,0 +1,142 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title">目标</view>
+
+    <view class="srow">
+      <view class="slabel">每天预算</view>
+      <view class="sval">
+        <input class="sinput" type="digit" value="{{form.budgetDay}}" data-k="budgetDay" bindinput="onField" />
+        <text class="sunit">元</text>
+      </view>
+    </view>
+
+    <view class="srow">
+      <view class="slabel">每天热量目标</view>
+      <view class="sval">
+        <input class="sinput" type="digit" value="{{form.kcalTarget}}" data-k="kcalTarget" bindinput="onField" />
+        <text class="sunit">kcal</text>
+      </view>
+    </view>
+
+    <view class="srow">
+      <view class="slabel">每周好料额度</view>
+      <view class="sval">
+        <input class="sinput" type="digit" value="{{form.rewardQuota}}" data-k="rewardQuota" bindinput="onField" />
+        <text class="sunit">次</text>
+      </view>
+    </view>
+
+    <view class="srow">
+      <view class="slabel">凌晨记账</view>
+      <picker mode="selector" range="{{cutoffLabels}}" value="{{form.cutoff}}" bindchange="onCutoff">
+        <view class="sval spicker">{{cutoffLabels[form.cutoff]}}前算前一天 ›</view>
+      </picker>
+    </view>
+
+    <view class="srow">
+      <view class="slabel">昵称</view>
+      <view class="sval">
+        <input class="sinput wide" placeholder="可不填" placeholder-class="ph" value="{{form.nickname}}" data-k="nickname" bindinput="onField" />
+      </view>
+    </view>
+
+    <view class="hint">熬夜党友好：凌晨记的账会自动算到昨天，不会把账记错日子。</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">身体数据</view>
+
+    <view class="srow">
+      <view class="slabel">身高</view>
+      <view class="sval">
+        <input class="sinput" type="digit" value="{{form.height}}" data-k="height" bindinput="onField" />
+        <text class="sunit">cm</text>
+      </view>
+    </view>
+
+    <view class="srow">
+      <view class="slabel">体重</view>
+      <view class="sval">
+        <input class="sinput" type="digit" value="{{form.weight}}" data-k="weight" bindinput="onField" />
+        <text class="sunit">kg</text>
+      </view>
+    </view>
+
+    <view class="srow">
+      <view class="slabel">年龄</view>
+      <view class="sval">
+        <input class="sinput" type="digit" value="{{form.age}}" data-k="age" bindinput="onField" />
+        <text class="sunit">岁</text>
+      </view>
+    </view>
+
+    <view class="srow">
+      <view class="slabel">性别</view>
+      <view class="gender">
+        <view class="gchip {{form.gender === 'f' ? 'on' : ''}}" data-g="f" bindtap="setGender">女</view>
+        <view class="gchip {{form.gender === 'm' ? 'on' : ''}}" data-g="m" bindtap="setGender">男</view>
+      </view>
+    </view>
+
+    <view class="suggest">
+      <view class="sg-left">
+        <view class="sg-label">减脂期每天约</view>
+        <view class="sg-num">{{suggest}} kcal</view>
+      </view>
+      <view class="sg-btn" bindtap="applySuggest">用它</view>
+    </view>
+
+    <view class="hint">算法：BMR（Mifflin-St Jeor）× 1.375 − 400，只是估算，可自己改。</view>
+  </view>
+
+  <view class="save-btn" bindtap="saveSettings">保存设置</view>
+
+  <view class="card">
+    <view class="card-title">常吃的一键记</view>
+
+    <view class="fav-list" wx:if="{{favs.length}}">
+      <view class="fav" wx:for="{{favs}}" wx:key="name">
+        <text class="fav-name">{{item.name}}</text>
+        <text class="fav-meta">¥{{item.price}} · {{item.kcal}} kcal</text>
+        <text class="fav-del" data-index="{{index}}" bindtap="delFav">✕</text>
+      </view>
+    </view>
+    <view class="hint" wx:else>还没有常吃项，下面加一个，首页就能一键记。</view>
+
+    <view class="divider"></view>
+
+    <input class="ia" placeholder="名称，比如 珍珠奶茶" placeholder-class="ph" value="{{newFav.name}}" data-k="name" bindinput="onNewFav" />
+    <view class="ia-row">
+      <input class="ia half" type="digit" placeholder="金额" placeholder-class="ph" value="{{newFav.price}}" data-k="price" bindinput="onNewFav" />
+      <input class="ia half" type="digit" placeholder="热量" placeholder-class="ph" value="{{newFav.kcal}}" data-k="kcal" bindinput="onNewFav" />
+    </view>
+    <view class="chips">
+      <view class="chip {{newFav.meal === item.key ? 'on' : ''}}" wx:for="{{mealOpts}}" wx:key="key" data-k="{{item.key}}" bindtap="setFavMeal">{{item.label}}</view>
+    </view>
+    <view class="add-btn" bindtap="addFav">＋ 加到常吃</view>
+  </view>
+
+  <view class="card">
+    <view class="card-title">数据</view>
+    <view class="act" bindtap="exportData">
+      <text>导出备份到剪贴板</text>
+      <text class="act-arrow">›</text>
+    </view>
+    <view class="act" bindtap="importData">
+      <text>从剪贴板恢复</text>
+      <text class="act-arrow">›</text>
+    </view>
+    <view class="act danger" bindtap="clearData">
+      <text>清空所有记账</text>
+      <text class="act-arrow">›</text>
+    </view>
+    <view class="hint">数据只存在这台手机的微信里，不联网、不上传。换手机前先导出。</view>
+  </view>
+
+  <view class="about">
+    <view class="about-title">顿顿记账 · 减肥版</view>
+    <view class="about-sub">v{{version}} · 本地存储</view>
+    <view class="about-text">一顿饭记两个账：金额是主账，热量是副账。好料日历，记下每一次奖励自己。</view>
+    <view class="about-text dim">热量与金额均为估算，仅供参考，不构成营养或医疗建议。</view>
+  </view>
+</view>

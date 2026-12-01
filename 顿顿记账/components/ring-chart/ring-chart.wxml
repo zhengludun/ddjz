@@ -1,0 +1,8 @@
+<view class="ring-wrap">
+  <canvas type="2d" id="ring" class="ring-canvas"></canvas>
+  <view class="ring-center">
+    <view class="ring-label">{{label}}</view>
+    <view class="ring-value"><text class="ring-unit">{{unit}}</text>{{display}}</view>
+    <view class="ring-sub">{{sub || ('预算 ' + unit + maxText)}}</view>
+  </view>
+</view>

@@ -1,0 +1,121 @@
+<view wx:if="{{visible}}" class="mask" bindtap="close"></view>
+<view class="sheet {{visible ? 'show' : ''}}">
+  <view class="grabber"></view>
+  <view class="sheet-head">
+    <view class="sheet-title">{{recordId ? '编辑这一笔' : '记一笔'}}</view>
+    <view class="sheet-close" catchtap="close">✕</view>
+  </view>
+
+  <scroll-view class="sheet-body" scroll-y show-scrollbar="{{false}}">
+    <view class="seg">
+      <view class="seg-item {{mode === 'single' ? 'on' : ''}}" data-mode="single" catchtap="switchMode">单笔</view>
+      <view class="seg-item {{mode === 'batch' ? 'on' : ''}}" data-mode="batch" catchtap="switchMode">批量粘贴</view>
+    </view>
+
+    <block wx:if="{{mode === 'single'}}">
+      <view class="field">
+        <view class="field-label">吃了 / 买了什么<text class="tag">主账</text></view>
+        <input class="input" placeholder="比如 珍珠奶茶" placeholder-class="ph" value="{{form.name}}" data-k="name" bindinput="onInput" bindfocus="onFocus" />
+        <view class="food-pop" wx:if="{{showFood && foods.length}}">
+          <view class="food-item" wx:for="{{foods}}" wx:key="name" data-index="{{index}}" catchtap="pickFood">
+            <view class="food-name">{{item.name}}</view>
+            <view class="food-meta">{{item.unit}} · {{item.kcal}} kcal · ¥{{item.price}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="field-row">
+        <view class="field half">
+          <view class="field-label">金额（元）</view>
+          <input class="input" type="digit" placeholder="0" placeholder-class="ph" value="{{form.price}}" data-k="price" bindinput="onInput" />
+        </view>
+        <view class="field half">
+          <view class="field-label">热量<text class="tag tag-sub">副账</text></view>
+          <input class="input" type="digit" placeholder="kcal 可不填" placeholder-class="ph" value="{{form.kcal}}" data-k="kcal" bindinput="onInput" />
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">算哪一顿</view>
+        <view class="chips">
+          <view class="chip {{form.meal === item.key ? 'on' : ''}}" wx:for="{{meals}}" wx:key="key" data-k="{{item.key}}" catchtap="setMeal">{{item.emoji}} {{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="reward">
+        <view class="reward-main">
+          <view class="reward-title">这是好料</view>
+          <view class="reward-sub">奶茶、炸鸡、甜品…记下来才算奖励</view>
+        </view>
+        <switch checked="{{form.isReward}}" color="#E07A3F" bindchange="toggleReward" />
+      </view>
+
+      <view class="field" wx:if="{{form.isReward}}">
+        <view class="field-label">当时心情</view>
+        <view class="chips">
+          <view class="chip {{form.mood === item ? 'on' : ''}}" wx:for="{{moods}}" wx:key="*this" data-m="{{item}}" catchtap="setMood">{{item}}</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">凭证截图<text class="hint-inline">只存档，不识别</text></view>
+        <view class="photos">
+          <view class="photo" wx:for="{{photos}}" wx:key="*this">
+            <image src="{{item}}" mode="aspectFill" data-src="{{item}}" catchtap="preview" />
+            <view class="photo-del" data-index="{{index}}" catchtap="delPhoto">✕</view>
+          </view>
+          <view class="photo-add" wx:if="{{photos.length < 3}}" catchtap="addPhoto">＋</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">备注</view>
+        <input class="input" placeholder="半糖、去冰、食堂二楼…" placeholder-class="ph" value="{{form.note}}" data-k="note" bindinput="onInput" />
+      </view>
+
+      <view class="field">
+        <view class="field-label">时间</view>
+        <picker mode="time" value="{{form.time}}" bindchange="onTime">
+          <view class="input picker-value">{{form.time}}</view>
+        </picker>
+      </view>
+    </block>
+
+    <block wx:if="{{mode === 'batch'}}">
+      <view class="field">
+        <view class="field-label">粘贴一行字，自动拆成清单</view>
+        <textarea class="textarea" placeholder="例如：米饭1碗 鸡蛋2个 珍珠奶茶1杯 18元" placeholder-class="ph" value="{{batchText}}" bindinput="onBatchInput" maxlength="400" />
+        <view class="btn-mini" catchtap="parseBatch">解析</view>
+      </view>
+
+      <view class="field">
+        <view class="field-label">算哪一顿</view>
+        <view class="chips">
+          <view class="chip {{form.meal === item.key ? 'on' : ''}}" wx:for="{{meals}}" wx:key="key" data-k="{{item.key}}" catchtap="setMeal">{{item.emoji}} {{item.label}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{batchRows.length}}">
+        <view class="brow-head">
+          <text class="bh-name">名称</text>
+          <text class="bh-num">金额</text>
+          <text class="bh-num">热量</text>
+          <text class="bh-del"></text>
+        </view>
+        <view class="brow" wx:for="{{batchRows}}" wx:key="id">
+          <input class="binput" value="{{item.name}}" data-i="{{index}}" data-k="name" bindinput="onRowInput" />
+          <input class="binput num" type="digit" value="{{item.price}}" placeholder="¥" placeholder-class="ph" data-i="{{index}}" data-k="price" bindinput="onRowInput" />
+          <input class="binput num" type="digit" value="{{item.kcal}}" placeholder="kcal" placeholder-class="ph" data-i="{{index}}" data-k="kcal" bindinput="onRowInput" />
+          <view class="bdel" data-i="{{index}}" catchtap="delRow">✕</view>
+        </view>
+        <view class="batch-tip">共 {{batchRows.length}} 条，确认后一起入账</view>
+      </view>
+    </block>
+  </scroll-view>
+
+  <view class="sheet-foot">
+    <view wx:if="{{recordId}}" class="foot-del" catchtap="removeRecord">删除</view>
+    <view wx:if="{{mode === 'single'}}" class="btn-primary grow" catchtap="save">存进去</view>
+    <view wx:if="{{mode === 'batch'}}" class="btn-primary grow" catchtap="saveBatch">全部入账</view>
+  </view>
+</view>

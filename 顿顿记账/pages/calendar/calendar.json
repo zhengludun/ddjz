@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "entry-sheet": "/components/entry-sheet/entry-sheet"
+  },
+  "navigationBarTitleText": "好料日历"
+}

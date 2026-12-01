@@ -1,0 +1,100 @@
+page {
+  background: #FFF8F2;
+  color: #3D3229;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+}
+
+.container {
+  padding: 24rpx 32rpx 220rpx;
+}
+
+.card {
+  background: #FFFFFF;
+  border-radius: 32rpx;
+  box-shadow: 0 8rpx 24rpx rgba(200, 150, 110, 0.10);
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+}
+
+.muted {
+  color: #9C8C79;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.grow {
+  flex: 1;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #EE9A5E, #E07A3F);
+  color: #FFFFFF;
+  border-radius: 999rpx;
+  height: 92rpx;
+  line-height: 92rpx;
+  text-align: center;
+  font-weight: 600;
+  font-size: 32rpx;
+  box-shadow: 0 8rpx 20rpx rgba(224, 122, 63, 0.25);
+}
+
+.btn-primary:active {
+  opacity: 0.9;
+}
+
+.btn-ghost {
+  border: 2rpx solid #EADFD3;
+  color: #8A7767;
+  border-radius: 999rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  font-size: 30rpx;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 20rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: #FBE9DC;
+  color: #C25E2A;
+  margin-left: 8rpx;
+  vertical-align: middle;
+}
+
+.tag-sub {
+  background: #EEF3E8;
+  color: #647A4C;
+}
+
+.empty {
+  text-align: center;
+  padding: 60rpx 0 70rpx;
+}
+
+.empty-emoji {
+  font-size: 72rpx;
+  margin-bottom: 16rpx;
+}
+
+.empty-text {
+  color: #9C8C79;
+  font-size: 26rpx;
+}
+
+.divider {
+  height: 2rpx;
+  background: #F4EAE1;
+  margin: 28rpx 0;
+}
+
+input,
+textarea {
+  font-family: inherit;
+}

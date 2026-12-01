@@ -1,0 +1,17 @@
+# 构建缓存
+安卓工程/build/
+
+# 临时文件
+ddjz_src/
+ddjz_export.zip
+*.tmp
+
+# 与顿顿记账无关的工作区内容
+收租本/
+ui/
+okx工作台备份*.json
+f2910a6bf430815fb9bee09c0f45e469.jpg
+
+# 系统生成
+.DS_Store
+Thumbs.db

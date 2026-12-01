@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "ring-chart": "/components/ring-chart/ring-chart",
+    "entry-sheet": "/components/entry-sheet/entry-sheet"
+  },
+  "navigationBarTitleText": "今日花销",
+  "navigationStyle": "default"
+}

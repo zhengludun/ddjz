@@ -1,0 +1,92 @@
+<view class="container">
+  <view class="cal-head">
+    <view class="cal-arrow" bindtap="prev">‹</view>
+    <view class="cal-title" bindtap="backToday">{{monthLabel}}</view>
+    <view class="cal-arrow" bindtap="next">›</view>
+  </view>
+
+  <view class="card sum-card">
+    <view class="sum-item">
+      <view class="sum-num">¥{{monthAmount}}</view>
+      <view class="sum-label">本月花销</view>
+    </view>
+    <view class="sum-item">
+      <view class="sum-num">{{monthReward}} 次</view>
+      <view class="sum-label">本月好料</view>
+    </view>
+    <view class="sum-item">
+      <view class="sum-num">{{monthKcal}}</view>
+      <view class="sum-label">本月热量</view>
+    </view>
+  </view>
+
+  <view class="card cal-card">
+    <view class="week-head">
+      <view class="week-cell" wx:for="{{weekHead}}" wx:key="*this">{{item}}</view>
+    </view>
+
+    <view class="grid">
+      <view class="cell" wx:for="{{cells}}" wx:key="key" data-index="{{index}}" bindtap="openDay">
+        <view wx:if="{{!item.blank}}" class="cell-inner {{item.today ? 'today' : ''}}">
+          <view class="cell-day">{{item.day}}</view>
+          <view class="cell-marks">
+            <view class="dot {{item.dot}}" wx:if="{{item.dot}}"></view>
+            <view class="cup" wx:if="{{item.reward}}">🧋</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="legend">
+      <view class="lg"><view class="dot ok"></view><text>达标</text></view>
+      <view class="lg"><view class="dot warn"></view><text>略超</text></view>
+      <view class="lg"><view class="dot over"></view><text>超标</text></view>
+      <view class="lg"><text class="lg-cup">🧋</text><text>好料</text></view>
+    </view>
+
+    <view class="cal-tip">点任意一天，看那天吃了什么、奖励了什么</view>
+  </view>
+</view>
+
+<view wx:if="{{dayPopup}}" class="mask" bindtap="closeDay"></view>
+<view class="ds-sheet {{dayPopup ? 'show' : ''}}">
+  <view class="grabber"></view>
+  <view class="ds-head">
+    <view class="ds-head-l">
+      <view class="ds-date">{{dayLabel}}</view>
+      <view class="ds-sub">花销 ¥{{dayAmount}}<text wx:if="{{dayKcal}}"> · {{dayKcal}} kcal</text></view>
+    </view>
+    <view class="ds-close" catchtap="closeDay">✕</view>
+  </view>
+
+  <scroll-view scroll-y class="ds-body" show-scrollbar="{{false}}">
+    <view wx:if="{{!dayRecords.length}}" class="empty">
+      <view class="empty-emoji">🌿</view>
+      <view class="empty-text">这天没记账，也没有好料</view>
+    </view>
+
+    <view class="rec" wx:for="{{dayRecords}}" wx:key="id" data-index="{{index}}" bindtap="editFromDay">
+      <view class="rec-emoji">{{item.emoji}}</view>
+      <view class="rec-main">
+        <view class="rec-name">{{item.name}}<text class="reward-flag" wx:if="{{item.isReward}}">好料</text></view>
+        <view class="rec-meta">{{item.mealLabel}} · {{item.time}}<text wx:if="{{item.kcalText}}"> · {{item.kcalText}} kcal</text><text wx:if="{{item.mood}}"> · {{item.mood}}</text></view>
+      </view>
+      <view class="rec-amount">¥{{item.priceText}}</view>
+    </view>
+
+    <view class="ds-tip" wx:if="{{dayTip}}">{{dayTip}}</view>
+  </scroll-view>
+
+  <view class="ds-foot">
+    <view class="btn-ghost grow" catchtap="addForDay">补记一笔</view>
+  </view>
+</view>
+
+<entry-sheet
+  visible="{{sheetVisible}}"
+  date="{{pendingDate}}"
+  record="{{editing}}"
+  settings="{{settings}}"
+  bind:close="onSheetClose"
+  bind:saved="onSaved"
+/>

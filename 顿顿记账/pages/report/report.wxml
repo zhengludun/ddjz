@@ -1,0 +1,108 @@
+<view class="container">
+  <view class="seg">
+    <view class="seg-item {{mode === 'week' ? 'on' : ''}}" data-mode="week" bindtap="switchMode">周报告</view>
+    <view class="seg-item {{mode === 'month' ? 'on' : ''}}" data-mode="month" bindtap="switchMode">月报告</view>
+  </view>
+
+  <view class="period">
+    <view class="period-arrow" data-dir="-1" bindtap="shift">‹</view>
+    <view class="period-mid" bindtap="backToday">
+      <view class="period-title">{{title}}</view>
+      <view class="period-range">{{rangeText}}</view>
+    </view>
+    <view class="period-arrow" data-dir="1" bindtap="shift">›</view>
+  </view>
+
+  <view class="card chart-card" wx:if="{{mode === 'week'}}">
+    <view class="card-head">
+      <text class="card-title">每日花销</text>
+      <text class="card-note">橙柱 = 超预算</text>
+    </view>
+    <view class="chart-area">
+      <view class="target-line" style="bottom:{{barTarget}}%">
+        <text class="tl-text">预算 ¥{{budget}}</text>
+      </view>
+      <view class="bars">
+        <view class="col" wx:for="{{bars}}" wx:key="label">
+          <view class="bar {{item.over ? 'over' : ''}}" style="height:{{item.h}}%"></view>
+        </view>
+      </view>
+    </view>
+    <view class="labels">
+      <view class="col-label" wx:for="{{bars}}" wx:key="label">{{item.label}}</view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{mode === 'month'}}">
+    <view class="card-head">
+      <text class="card-title">本月热力</text>
+      <text class="card-note">深色 = 花得多</text>
+    </view>
+    <view class="heat">
+      <view class="heat-cell {{item.cls}}" wx:for="{{heat}}" wx:key="key">{{item.day}}</view>
+    </view>
+    <view class="heat-legend">
+      <view class="hl"><view class="dot ok"></view>达标</view>
+      <view class="hl"><view class="dot warn"></view>略超</view>
+      <view class="hl"><view class="dot over"></view>超标</view>
+      <view class="hl"><view class="dot none"></view>没记录</view>
+    </view>
+  </view>
+
+  <view class="card" wx:if="{{mode === 'month'}}">
+    <view class="card-head">
+      <text class="card-title">每周花销</text>
+    </view>
+    <view class="wrow" wx:for="{{weekRows}}" wx:key="label">
+      <view class="wr-label">{{item.label}}</view>
+      <view class="wr-bar"><view class="wr-fill" style="width:{{item.h}}%"></view></view>
+      <view class="wr-amt">¥{{item.amt}}</view>
+    </view>
+  </view>
+
+  <view class="stats">
+    <view class="stat">
+      <view class="stat-num">¥{{stats.total}}</view>
+      <view class="stat-label">总花销</view>
+    </view>
+    <view class="stat">
+      <view class="stat-num">¥{{stats.avg}}</view>
+      <view class="stat-label">日均花销</view>
+    </view>
+    <view class="stat">
+      <view class="stat-num">{{stats.ok}}</view>
+      <view class="stat-label">达标天数</view>
+    </view>
+    <view class="stat">
+      <view class="stat-num">{{stats.over}}</view>
+      <view class="stat-label">超标天数</view>
+    </view>
+    <view class="stat">
+      <view class="stat-num">{{stats.reward}}</view>
+      <view class="stat-label">好料次数</view>
+    </view>
+    <view class="stat">
+      <view class="stat-num">{{stats.kcalAvg}}</view>
+      <view class="stat-label">日均热量</view>
+    </view>
+  </view>
+
+  <view class="card tip-card">
+    <view class="tip-icon">🍵</view>
+    <view class="tip-text">{{tip}}</view>
+  </view>
+
+  <view class="card">
+    <view class="card-head">
+      <text class="card-title">体重趋势</text>
+      <text class="card-note" wx:if="{{weightDelta}}">{{weightDelta}}</text>
+    </view>
+    <line-chart points="{{weightPoints}}" height="{{300}}" />
+    <view class="w-input-row">
+      <input class="w-input" type="digit" placeholder="今天的体重 kg" placeholder-class="ph" value="{{weightInput}}" bindinput="onWeightInput" />
+      <view class="w-btn" bindtap="saveWeight">打卡</view>
+    </view>
+  </view>
+
+  <view class="foot-note">热量与金额均为估算，仅供参考，不构成营养或医疗建议。</view>
+</view>

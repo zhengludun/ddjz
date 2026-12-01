@@ -1,0 +1,303 @@
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8rpx 8rpx 24rpx;
+}
+
+.cal-arrow {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background: #FFFFFF;
+  text-align: center;
+  line-height: 64rpx;
+  font-size: 40rpx;
+  color: #8A7767;
+  box-shadow: 0 6rpx 16rpx rgba(200, 150, 110, 0.10);
+}
+
+.cal-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+
+.sum-card {
+  display: flex;
+  align-items: center;
+  padding: 28rpx 0;
+}
+
+.sum-item {
+  flex: 1;
+  text-align: center;
+}
+
+.sum-num {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #3D3229;
+}
+
+.sum-label {
+  font-size: 21rpx;
+  color: #A89787;
+  margin-top: 4rpx;
+}
+
+.cal-card {
+  padding: 24rpx 20rpx 28rpx;
+}
+
+.week-head {
+  display: flex;
+  padding-bottom: 12rpx;
+}
+
+.week-cell {
+  width: 14.2857%;
+  text-align: center;
+  font-size: 22rpx;
+  color: #A89787;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.cell {
+  width: 14.2857%;
+  height: 104rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cell-inner {
+  width: 88rpx;
+  height: 96rpx;
+  border-radius: 20rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.cell-inner.today {
+  background: #FBE3D3;
+  border: 2rpx solid #F0B98E;
+}
+
+.cell-day {
+  font-size: 27rpx;
+  color: #4A3E33;
+  font-weight: 500;
+}
+
+.cell-marks {
+  display: flex;
+  align-items: center;
+  height: 20rpx;
+  margin-top: 4rpx;
+}
+
+.dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  display: inline-block;
+  margin: 0 3rpx;
+}
+
+.dot.ok {
+  background: #7BA05B;
+}
+
+.dot.warn {
+  background: #E8A33D;
+}
+
+.dot.over {
+  background: #E0574F;
+}
+
+.cup {
+  font-size: 18rpx;
+  line-height: 20rpx;
+  margin-left: 2rpx;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 2rpx solid #F7EFE8;
+}
+
+.lg {
+  display: flex;
+  align-items: center;
+  font-size: 21rpx;
+  color: #A89787;
+  margin: 0 16rpx;
+}
+
+.lg-cup {
+  font-size: 22rpx;
+  margin-right: 6rpx;
+}
+
+.cal-tip {
+  text-align: center;
+  font-size: 21rpx;
+  color: #BCAC9C;
+  margin-top: 18rpx;
+}
+
+/* 日期选项卡 */
+.mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(61, 50, 41, 0.36);
+  z-index: 900;
+}
+
+.ds-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 901;
+  background: #FFFDFB;
+  border-radius: 40rpx 40rpx 0 0;
+  transform: translateY(105%);
+  transition: transform 0.26s ease;
+  box-shadow: 0 -12rpx 40rpx rgba(120, 80, 50, 0.14);
+  max-height: 76vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-sheet.show {
+  transform: translateY(0);
+}
+
+.grabber {
+  width: 80rpx;
+  height: 8rpx;
+  border-radius: 4rpx;
+  background: #EADFD3;
+  margin: 14rpx auto 0;
+}
+
+.ds-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 18rpx 32rpx 16rpx;
+  border-bottom: 2rpx solid #F7EFE8;
+}
+
+.ds-date {
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.ds-sub {
+  font-size: 23rpx;
+  color: #A89787;
+  margin-top: 6rpx;
+}
+
+.ds-close {
+  width: 52rpx;
+  height: 52rpx;
+  line-height: 52rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #F7EEE6;
+  color: #9C8C79;
+  font-size: 24rpx;
+}
+
+.ds-body {
+  height: 46vh;
+  padding: 8rpx 32rpx;
+}
+
+.rec {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 2rpx solid #F7EFE8;
+}
+
+.rec-emoji {
+  width: 66rpx;
+  height: 66rpx;
+  border-radius: 18rpx;
+  background: #FAF3EA;
+  text-align: center;
+  line-height: 66rpx;
+  font-size: 32rpx;
+  margin-right: 18rpx;
+  flex-shrink: 0;
+}
+
+.rec-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.rec-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reward-flag {
+  font-size: 19rpx;
+  color: #C25E2A;
+  background: #FBE3D3;
+  border-radius: 8rpx;
+  padding: 2rpx 10rpx;
+  margin-left: 8rpx;
+  font-weight: 400;
+}
+
+.rec-meta {
+  font-size: 22rpx;
+  color: #A89787;
+  margin-top: 4rpx;
+}
+
+.rec-amount {
+  font-size: 29rpx;
+  font-weight: 700;
+  margin-left: 16rpx;
+}
+
+.ds-tip {
+  text-align: center;
+  font-size: 23rpx;
+  color: #8A7767;
+  background: #FBF3E7;
+  border-radius: 16rpx;
+  padding: 18rpx;
+  margin: 20rpx 0 8rpx;
+}
+
+.ds-foot {
+  padding: 16rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+  border-top: 2rpx solid #F7EFE8;
+  display: flex;
+}

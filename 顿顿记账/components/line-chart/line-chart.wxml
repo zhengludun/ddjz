@@ -1,0 +1,4 @@
+<view class="lc-wrap" style="height:{{height}}rpx">
+  <canvas type="2d" id="lc" class="lc-canvas"></canvas>
+  <view wx:if="{{points.length < 2}}" class="lc-empty">再记两天体重，就能看到趋势线了</view>
+</view>

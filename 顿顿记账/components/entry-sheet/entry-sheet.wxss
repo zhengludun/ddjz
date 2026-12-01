@@ -1,0 +1,386 @@
+.btn-primary {
+  background: linear-gradient(135deg, #EE9A5E, #E07A3F);
+  color: #FFFFFF;
+  border-radius: 999rpx;
+  height: 92rpx;
+  line-height: 92rpx;
+  text-align: center;
+  font-weight: 600;
+  font-size: 30rpx;
+}
+
+.grow {
+  flex: 1;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 20rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 999rpx;
+  background: #FBE9DC;
+  color: #C25E2A;
+  margin-left: 8rpx;
+  vertical-align: middle;
+}
+
+.tag-sub {
+  background: #EEF3E8;
+  color: #647A4C;
+}
+
+.mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(61, 50, 41, 0.36);
+  z-index: 900;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 901;
+  background: #FFFDFB;
+  border-radius: 40rpx 40rpx 0 0;
+  transform: translateY(105%);
+  transition: transform 0.26s ease;
+  box-shadow: 0 -12rpx 40rpx rgba(120, 80, 50, 0.12);
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet.show {
+  transform: translateY(0);
+}
+
+.grabber {
+  width: 80rpx;
+  height: 8rpx;
+  border-radius: 4rpx;
+  background: #EADFD3;
+  margin: 14rpx auto 0;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 32rpx 8rpx;
+}
+
+.sheet-title {
+  font-size: 34rpx;
+  font-weight: 700;
+}
+
+.sheet-close {
+  width: 56rpx;
+  height: 56rpx;
+  line-height: 56rpx;
+  text-align: center;
+  color: #9C8C79;
+  border-radius: 50%;
+  background: #F7EEE6;
+  font-size: 26rpx;
+}
+
+.sheet-body {
+  height: 58vh;
+  padding: 8rpx 32rpx 0;
+  box-sizing: border-box;
+}
+
+.seg {
+  display: flex;
+  background: #F7EEE6;
+  border-radius: 999rpx;
+  padding: 6rpx;
+  margin: 8rpx 0 24rpx;
+}
+
+.seg-item {
+  flex: 1;
+  text-align: center;
+  font-size: 26rpx;
+  color: #9C8C79;
+  padding: 12rpx 0;
+  border-radius: 999rpx;
+}
+
+.seg-item.on {
+  background: #FFFFFF;
+  color: #E07A3F;
+  font-weight: 600;
+  box-shadow: 0 4rpx 12rpx rgba(200, 150, 110, 0.12);
+}
+
+.field {
+  margin-bottom: 24rpx;
+  position: relative;
+}
+
+.field-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.field-row .field {
+  margin-bottom: 0;
+}
+
+.half {
+  width: 48%;
+}
+
+.field-label {
+  font-size: 24rpx;
+  color: #8A7767;
+  margin-bottom: 10rpx;
+}
+
+.hint-inline {
+  font-size: 20rpx;
+  color: #B6A595;
+  margin-left: 10rpx;
+}
+
+.input {
+  background: #FAF4EE;
+  border-radius: 20rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  color: #3D3229;
+}
+
+.picker-value {
+  color: #3D3229;
+}
+
+.textarea {
+  background: #FAF4EE;
+  border-radius: 20rpx;
+  height: 170rpx;
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+  width: 100%;
+  box-sizing: border-box;
+  line-height: 1.5;
+}
+
+.ph {
+  color: #BCAC9C;
+  font-size: 26rpx;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.chip {
+  font-size: 24rpx;
+  color: #8A7767;
+  background: #F7EEE6;
+  border-radius: 999rpx;
+  padding: 12rpx 24rpx;
+  margin: 0 12rpx 12rpx 0;
+}
+
+.chip.on {
+  background: #FBE3D3;
+  color: #C25E2A;
+  font-weight: 600;
+}
+
+.reward {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FBF3E7;
+  border-radius: 24rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.reward-title {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.reward-sub {
+  font-size: 22rpx;
+  color: #A89787;
+  margin-top: 2rpx;
+}
+
+.photos {
+  display: flex;
+  align-items: center;
+}
+
+.photo {
+  position: relative;
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 20rpx;
+  overflow: hidden;
+  margin-right: 16rpx;
+  background: #F2E9E1;
+}
+
+.photo image {
+  width: 100%;
+  height: 100%;
+}
+
+.photo-del {
+  position: absolute;
+  right: 4rpx;
+  top: 4rpx;
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 36rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #FFFFFF;
+  font-size: 20rpx;
+}
+
+.photo-add {
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 20rpx;
+  border: 2rpx dashed #DCC9B6;
+  color: #B6A595;
+  font-size: 44rpx;
+  text-align: center;
+  line-height: 128rpx;
+}
+
+.food-pop {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 148rpx;
+  z-index: 10;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  box-shadow: 0 12rpx 32rpx rgba(120, 80, 50, 0.16);
+  max-height: 400rpx;
+  overflow: scroll;
+}
+
+.food-item {
+  padding: 18rpx 24rpx;
+  border-bottom: 2rpx solid #F7EFE8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.food-name {
+  font-size: 26rpx;
+  color: #3D3229;
+}
+
+.food-meta {
+  font-size: 22rpx;
+  color: #A89787;
+}
+
+.btn-mini {
+  margin-top: 16rpx;
+  display: inline-block;
+  padding: 10rpx 32rpx;
+  border-radius: 999rpx;
+  background: #FBE3D3;
+  color: #C25E2A;
+  font-size: 24rpx;
+}
+
+.brow-head {
+  display: flex;
+  align-items: center;
+  font-size: 22rpx;
+  color: #A89787;
+  padding: 0 8rpx 8rpx;
+}
+
+.bh-name {
+  flex: 1;
+}
+
+.bh-num {
+  width: 140rpx;
+  text-align: center;
+}
+
+.bh-del {
+  width: 48rpx;
+}
+
+.brow {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.binput {
+  flex: 1;
+  background: #FAF4EE;
+  border-radius: 16rpx;
+  height: 76rpx;
+  padding: 0 18rpx;
+  font-size: 26rpx;
+  margin-right: 10rpx;
+}
+
+.binput.num {
+  flex: 0 0 140rpx;
+  width: 140rpx;
+  text-align: center;
+  padding: 0 6rpx;
+}
+
+.bdel {
+  width: 48rpx;
+  text-align: center;
+  color: #C9B8A8;
+  font-size: 24rpx;
+}
+
+.batch-tip {
+  font-size: 22rpx;
+  color: #A89787;
+  text-align: center;
+  padding: 8rpx 0 20rpx;
+}
+
+.sheet-foot {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 32rpx calc(20rpx + env(safe-area-inset-bottom));
+  border-top: 2rpx solid #F7EFE8;
+  background: #FFFDFB;
+}
+
+.foot-del {
+  width: 140rpx;
+  text-align: center;
+  color: #C97A70;
+  font-size: 26rpx;
+  margin-right: 16rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 999rpx;
+  background: #FBEFED;
+}
