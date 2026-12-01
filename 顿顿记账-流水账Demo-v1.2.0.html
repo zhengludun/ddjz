@@ -1,0 +1,2536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<title>顿顿记账 · 吃喝流水 Demo v1.2.0</title>
+<style>
+:root{
+  --cream:#FBF4E7;
+  --paper:#FFFDF7;
+  --ink:#3B2E24;
+  --muted:#8B7A66;
+  --line:#EADDCB;
+  --orange:#D9782D;
+  --orange-deep:#B95F1D;
+  --orange-soft:#FBE9D6;
+  --green:#7E9C62;
+  --green-soft:#EAF0E2;
+  --red:#C25B4A;
+  --shadow:0 8px 24px rgba(96,64,32,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1200px 600px at 50% -160px, #FFF9EE 0%, rgba(255,249,238,0) 70%),
+    var(--cream);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+.app{max-width:460px;margin:0 auto;min-height:100vh;padding-bottom:86px;position:relative;overflow-x:hidden}
+.app.has-fab{padding-bottom:154px}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 18px 10px;
+  background:rgba(251,244,231,.9);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{
+  width:38px;height:38px;flex:0 0 38px;border-radius:13px;
+  background:linear-gradient(145deg,var(--orange) 0%,#E89A55 100%);
+  color:#fff;display:grid;place-items:center;font-weight:800;font-size:19px;
+  box-shadow:0 4px 12px rgba(217,120,45,.28);
+}
+.brand b{display:block;font-size:17px;letter-spacing:.5px}
+.brand small{display:block;font-size:11px;color:var(--muted);margin-top:1px}
+.test-mini{
+  border:1px solid var(--line);background:var(--paper);color:var(--muted);
+  border-radius:999px;padding:7px 10px;font-size:12px;font-weight:600;
+  display:flex;align-items:center;gap:4px;
+}
+.top-actions{display:flex;align-items:center;gap:5px;flex:0 0 auto}
+.quick-add-top{
+  border:0;background:linear-gradient(145deg,var(--orange),#E18C43);color:#fff;
+  border-radius:999px;padding:8px 11px;font:inherit;font-size:12px;font-weight:800;
+  box-shadow:0 4px 12px rgba(217,120,45,.25);white-space:nowrap;
+}
+.demo-tip{
+  margin:2px 16px 8px;padding:8px 12px;border-radius:12px;
+  background:var(--green-soft);color:#5E7248;font-size:11.5px;
+  display:flex;gap:6px;align-items:center;
+}
+.demo-tip .dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex:0 0 6px}
+main{padding:0;overflow:hidden;transition:height .3s cubic-bezier(.22,.8,.3,1)}
+.pager{
+  display:flex;width:400%;align-items:flex-start;
+  transition:transform .32s cubic-bezier(.22,.8,.3,1);
+  will-change:transform;
+}
+.view{display:block;flex:0 0 25%;min-width:0;padding:0 14px}
+@keyframes fadeIn{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+.card{
+  background:var(--paper);
+  border:1px solid rgba(234,221,203,.9);
+  border-radius:18px;
+  box-shadow:var(--shadow);
+  padding:16px;
+  margin-bottom:12px;
+}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
+.card-head h2{font-size:16px;margin:0;letter-spacing:.3px}
+.card-head h3{font-size:15px;margin:0}
+.card-desc{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.6}
+.hint{font-size:11px;color:var(--muted);background:#F6EEE1;border-radius:999px;padding:3px 8px;white-space:nowrap}
+.new-badge{font-size:10px;font-weight:800;color:#fff;background:var(--orange);border-radius:999px;padding:3px 8px;letter-spacing:1px}
+
+/* ---- 今日 ---- */
+.spend-card{display:flex;align-items:center;gap:16px}
+.ring-wrap{position:relative;width:82px;height:82px;flex:0 0 82px;display:grid;place-items:center}
+.ring{
+  position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(var(--orange) 0deg var(--deg,0deg), #F1E5D5 var(--deg,0deg) 360deg);
+}
+.ring::after{content:"";position:absolute;inset:7px;background:var(--paper);border-radius:50%}
+.ring-text{position:relative;z-index:1;text-align:center;line-height:1.15}
+.ring-text b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.ring-text small{font-size:10px;color:var(--muted)}
+.spend-main{flex:1;min-width:0}
+.spend-main .k{font-size:11px;color:var(--muted)}
+.spend-main .big{display:flex;align-items:baseline;gap:4px;margin-top:2px}
+.spend-main .big b{font-size:24px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.spend-main .big span{font-size:12px;color:var(--muted)}
+.spend-main .left{font-size:11.5px;color:var(--green);margin-top:3px}
+.spend-main .left.over{color:var(--red)}
+.expense-list{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.expense-row{display:flex;align-items:center;gap:10px;padding:6px 0}
+.expense-row .emoji{width:28px;height:28px;border-radius:9px;background:var(--orange-soft);display:grid;place-items:center;font-size:14px;flex:0 0 28px}
+.expense-row .name{flex:1;min-width:0;font-size:13px}
+.expense-row .name small{display:block;font-size:10.5px;color:var(--muted)}
+.expense-row .price{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 8px}
+.sec-title h3{margin:0;font-size:14px}
+.sec-title span{font-size:11px;color:var(--muted)}
+
+/* ---- 饮食 ---- */
+.food-card{border-top:3px solid #8FAE79}
+.btn-sm{min-height:36px;padding:8px 12px;font-size:12px;border-radius:10px;flex:0 0 auto}
+.food-dash{background:linear-gradient(150deg,#FFF6E7,#F7F2E4);border:1px solid #F0E1CA;border-radius:15px;padding:12px 13px}
+.food-kcal-row{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.food-kcal b{font-size:27px;font-variant-numeric:tabular-nums;letter-spacing:-.6px}
+.food-kcal span,.food-pro span{font-size:10.5px;color:var(--muted)}
+.food-kcal i,.food-pro i{font-style:normal;font-weight:700;color:var(--ink)}
+.food-pro{text-align:right;padding-bottom:4px}
+.food-pro b{font-size:16px;font-variant-numeric:tabular-nums;color:var(--green)}
+.kcal-bar{height:7px;border-radius:999px;background:#EADCC6;margin-top:10px;overflow:hidden}
+.kcal-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#9DBB85,#6F9557);transition:width .25s}
+.kcal-bar i.over{background:linear-gradient(90deg,#E58A72,#CF5A45)}
+.food-left{font-size:10.5px;color:var(--muted);margin-top:6px}
+.plan-note{font-size:10.5px;line-height:1.65;color:#8A775F;background:#FBF5E9;border-radius:10px;padding:7px 9px;margin-top:8px}
+.plan-note b{color:var(--orange-deep)}
+.food-form{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.food-search{position:relative}
+.food-search input{
+  width:100%;height:46px;border:1px solid var(--line);border-radius:13px;
+  background:#FFFDF8;padding:0 12px;font:inherit;font-size:13.5px;color:var(--ink);outline:none;
+}
+.food-search input:focus{border-color:#D9B68D;box-shadow:0 0 0 3px rgba(217,120,45,.1)}
+.suggest{
+  position:absolute;z-index:40;left:0;right:0;top:calc(100% + 6px);
+  background:#FFFDF8;border:1px solid #EADCC6;border-radius:14px;
+  box-shadow:0 14px 34px rgba(90,60,30,.18);max-height:268px;overflow:auto;
+}
+.suggest-item{width:100%;display:flex;align-items:center;gap:9px;text-align:left;border:0;border-bottom:1px solid #F3E8D7;background:transparent;padding:9px 10px;font:inherit;color:inherit}
+.suggest-item:last-child{border-bottom:0}
+.suggest-item:active{background:#FFF3E2}
+.suggest-empty{padding:14px 12px;font-size:11.5px;color:var(--muted);text-align:center}
+.s-emoji{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:#FFF0DC;display:grid;place-items:center;font-size:16px}
+.s-main{flex:1;min-width:0}
+.s-main b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-main small{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+.s-kcal{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--orange-deep);font-variant-numeric:tabular-nums}
+.food-picked{display:flex;align-items:center;gap:10px;background:#FFF8EC;border:1px solid #F0DEC4;border-radius:13px;padding:9px 11px;margin-top:8px}
+.food-picked[hidden],.food-foot[hidden],.suggest[hidden],.food-form[hidden]{display:none}
+.picked-emoji{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:#FFEED8;display:grid;place-items:center;font-size:18px}
+.picked-main{flex:1;min-width:0}
+.picked-main b{display:block;font-size:13px}
+.picked-main small{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+.picked-kcal{font-size:12px;font-weight:800;color:var(--orange-deep);white-space:nowrap}
+.food-foot{display:flex;align-items:flex-end;gap:7px;margin-top:8px;flex-wrap:wrap}
+.mini-field{display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--muted)}
+.mini-field input,.mini-field select{
+  height:36px;border:1px solid var(--line);border-radius:10px;background:#FFFDF8;
+  padding:0 8px;font:inherit;font-size:12px;color:var(--ink);outline:none;
+}
+.mini-field input{width:64px;font-variant-numeric:tabular-nums}
+.mini-field select{width:78px}
+.food-foot .btn{min-height:36px;padding:8px 14px;font-size:12px;margin-left:auto}
+.food-row{display:flex;align-items:center;gap:9px;background:#FFFDF9;border:1px solid var(--line);border-radius:13px;padding:9px 10px;margin-bottom:8px}
+.food-row .emoji{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:#F0F5E9;display:grid;place-items:center;font-size:15px}
+.food-row .name{flex:1;min-width:0}
+.food-row .name b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.food-row .name small{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+.food-row .num{text-align:right;flex:0 0 auto}
+.food-row .num b{display:block;font-size:13px;font-variant-numeric:tabular-nums;color:var(--orange-deep)}
+.food-row .num small{display:block;font-size:9.5px;color:var(--muted)}
+.food-del{width:26px;height:26px;flex:0 0 26px;border-radius:50%;border:1px solid #EEDDD2;background:#FFF7F3;color:#B77A65;font-size:13px;line-height:1;padding:0}
+.food-empty{text-align:center;padding:12px 8px;color:var(--muted);font-size:11.5px;border:1px dashed var(--line);border-radius:13px;background:#FFFBF3}
+
+.worklog-card{border-top:3px solid var(--orange)}
+.time-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.time-field{
+  display:flex;align-items:center;gap:7px;background:#F8F0E2;border:1px solid var(--line);
+  border-radius:11px;padding:7px 10px;font-size:12px;color:var(--muted);flex:0 0 auto;
+}
+.time-field input{border:0;background:transparent;font:inherit;color:var(--ink);font-weight:700;padding:0;width:66px;outline:none;font-variant-numeric:tabular-nums}
+.photo-btn{
+  border:1px dashed #D9BE9C;background:#FFF8EB;color:var(--orange-deep);
+  border-radius:11px;padding:8px 12px;font-size:12px;font-weight:700;margin-left:auto;
+}
+textarea#logText{
+  width:100%;min-height:64px;resize:vertical;border:1px solid var(--line);border-radius:13px;
+  background:#FFFDF8;padding:11px 12px;font:inherit;font-size:13.5px;line-height:1.6;color:var(--ink);
+  outline:none;
+}
+textarea#logText:focus{border-color:#E2B98F;box-shadow:0 0 0 3px rgba(217,120,45,.1)}
+.photo-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.draft-thumb{position:relative;width:64px;height:64px;border-radius:11px;overflow:hidden;padding:0;border:0;background:#EEE}
+.draft-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.draft-thumb .x{
+  position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;
+  background:rgba(40,28,16,.62);color:#fff;font-size:12px;line-height:18px;text-align:center;
+}
+.form-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.form-foot small{font-size:10.5px;color:var(--muted)}
+.btn{
+  border:0;border-radius:12px;padding:11px 16px;font:inherit;font-size:13px;font-weight:700;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
+}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:linear-gradient(145deg,var(--orange),#E18C43);color:#fff;box-shadow:0 6px 16px rgba(217,120,45,.24)}
+.btn.ghost{background:#F8F0E2;color:var(--orange-deep);border:1px solid var(--line)}
+.btn.line{background:transparent;border:1px solid var(--line);color:var(--ink);width:100%;margin-top:8px}
+.btn.danger{background:#FBEDE9;color:var(--red);border:1px solid #F0D3CB}
+.btn-row{display:flex;gap:8px}
+.btn-row .btn{flex:1}
+
+.log-row{
+  width:100%;display:flex;align-items:center;gap:10px;text-align:left;
+  background:#FFFDF9;border:1px solid var(--line);border-radius:14px;padding:10px 11px;margin-bottom:8px;
+}
+.log-time{
+  font-size:12.5px;font-weight:800;color:var(--orange-deep);font-variant-numeric:tabular-nums;
+  flex:0 0 46px;
+}
+.log-main{flex:1;min-width:0}
+.log-main b{display:block;font-size:13px;font-weight:600;line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.log-main small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px}
+.log-thumbs{display:flex;flex:0 0 auto}
+.thumb{
+  width:36px;height:36px;border-radius:8px;object-fit:cover;background:#EFE5D6;display:block;
+}
+.thumb + .thumb{margin-left:-8px;border:2px solid var(--paper)}
+.chev{color:#B9A88F;font-size:18px;flex:0 0 auto}
+.empty{
+  text-align:center;padding:18px 10px;color:var(--muted);font-size:12px;
+  border:1px dashed var(--line);border-radius:14px;background:#FFFBF3;
+}
+.empty b{display:block;color:var(--ink);font-size:13px;margin-bottom:3px}
+
+/* ---- 日历 ---- */
+.cal-card{padding-bottom:12px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-head h2{margin:0;font-size:17px;letter-spacing:.5px}
+.cal-nav{display:flex;gap:8px}
+.cal-nav button{
+  width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#FFF8EC;
+  color:var(--orange-deep);font-size:17px;line-height:1;
+}
+.cal-week{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:5px}
+.cal-week span{text-align:center;font-size:10.5px;color:var(--muted);padding:2px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-cell{
+  position:relative;aspect-ratio:1/1;border-radius:12px;border:1px solid transparent;
+  background:#FFFCF5;color:var(--ink);font-size:13px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+}
+.cal-cell.blank{background:transparent;border:0}
+.cal-cell.has{background:#FFF3E2;border-color:#F1DCC1}
+.cal-cell.today{box-shadow:inset 0 0 0 2px #F3C99C}
+.cal-cell.sel{background:linear-gradient(145deg,var(--orange),#E59A55);color:#fff;border-color:transparent;box-shadow:0 4px 10px rgba(217,120,45,.24)}
+.cal-cell .cnt{
+  position:absolute;right:4px;bottom:3px;font-size:9px;font-weight:800;color:#fff;
+  background:var(--orange);border-radius:999px;min-width:14px;height:14px;line-height:14px;text-align:center;padding:0 3px;
+}
+.cal-cell.sel .cnt{background:rgba(255,255,255,.26)}
+.cal-legend{display:flex;gap:10px;align-items:center;margin-top:10px;font-size:10.5px;color:var(--muted)}
+.cal-legend i{width:8px;height:8px;border-radius:50%;background:var(--orange);display:inline-block;margin-right:4px}
+
+.day-panel{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px}
+.day-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.day-head h3{margin:0;font-size:15px}
+.day-head span{font-size:11px;color:var(--muted)}
+.event-btn{
+  width:100%;display:flex;align-items:center;gap:9px;text-align:left;
+  border:1px solid var(--line);background:#FFFDF9;border-radius:14px;padding:9px 10px;margin-bottom:8px;
+}
+.event-time{
+  flex:0 0 44px;font-size:12px;font-weight:800;color:var(--orange-deep);font-variant-numeric:tabular-nums;
+}
+.event-body{flex:1;min-width:0}
+.event-body b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.event-body small{display:block;font-size:10px;color:var(--muted);margin-top:2px}
+.event-thumb{width:38px;height:38px;border-radius:9px;object-fit:cover;background:#EFE5D6;flex:0 0 38px}
+.event-noimg{width:38px;height:38px;border-radius:9px;background:#F6EEDF;display:grid;place-items:center;font-size:15px;flex:0 0 38px}
+
+/* ---- 报告 ---- */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-box{background:#FFF8EC;border:1px solid #F2E2CD;border-radius:13px;padding:10px}
+.stat-box b{display:block;font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.stat-box span{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+.chart{display:flex;align-items:flex-end;gap:7px;height:110px;padding:8px 2px 0}
+.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+.chart-bar{width:100%;max-width:24px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#E9A76A,#D9782D);min-height:2px}
+.chart-bar.zero{background:#EFE3D2}
+.chart-lab{font-size:9.5px;color:var(--muted);white-space:nowrap}
+.chart-val{font-size:9.5px;color:var(--orange-deep);font-weight:700}
+.report-note{font-size:11.5px;color:var(--muted);margin-top:8px}
+
+/* ---- 报告 v2 ---- */
+.ti svg{width:20px;height:20px;display:block}
+.segmented{
+  position:relative;display:grid;grid-template-columns:1fr 1fr;
+  background:#F3E7D5;border:1px solid #EAD9C1;border-radius:14px;padding:3px;
+  margin:2px 0 12px;
+}
+.seg-pill{
+  position:absolute;top:3px;left:3px;width:calc(50% - 3px);height:calc(100% - 6px);
+  background:var(--paper);border-radius:11px;box-shadow:0 2px 8px rgba(120,80,40,.12);
+  transition:transform .24s cubic-bezier(.22,.8,.3,1);
+}
+.seg-pill.right{transform:translateX(100%)}
+.seg{
+  position:relative;z-index:1;border:0;background:transparent;padding:9px 0;
+  font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);border-radius:11px;
+}
+.seg.active{color:var(--orange-deep)}
+.report-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.eyebrow{font-size:9.5px;letter-spacing:1.4px;color:var(--muted);font-weight:700}
+.report-head h2{font-size:18px;margin:3px 0 0;letter-spacing:-.2px}
+.period-nav{display:flex;gap:5px;flex:0 0 auto}
+.period-nav button{
+  width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#FFF8EC;
+  color:var(--orange-deep);font-size:16px;line-height:1;
+}
+.period-nav button:disabled{opacity:.35}
+.delta-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+.delta-chip{font-size:10.5px;padding:4px 8px;border-radius:999px;background:#F2E8D8;color:var(--muted)}
+.delta-chip.up{background:#EAF0E2;color:#5E7248}
+.delta-chip.down{background:#FBEDE9;color:#A85643}
+
+.week-chart{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;height:132px;align-items:end;margin:14px 0 2px}
+.wcol{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;border:0;background:transparent;padding:0;font:inherit;color:inherit}
+.wval{font-size:9.5px;font-weight:800;color:var(--orange-deep);min-height:12px}
+.wbar{width:100%;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#F0BE8C,#DE8B45);min-height:4px}
+.wbar.max{background:linear-gradient(180deg,#E58E46,#C9661E);box-shadow:0 4px 10px rgba(217,120,45,.2)}
+.wbar.zero{background:#F0E5D5}
+.wday{font-size:9.5px;color:var(--muted);white-space:nowrap;margin-top:2px}
+.wday.today{color:var(--orange-deep);font-weight:800}
+
+.heat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+.heat-cell{
+  aspect-ratio:1/1;border-radius:10px;background:#F7EDDF;border:1px solid transparent;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  color:#9C8A75;font-size:12px;font-weight:700;line-height:1;padding:0;font-family:inherit;
+}
+.heat-cell small{font-size:7.5px;font-weight:500;opacity:.75}
+.heat-cell.lv1{background:#FBE7CE;color:#8C5A2E;border-color:#F2D6B4}
+.heat-cell.lv2{background:#F2BE88;color:#714017;border-color:#E9AC6E}
+.heat-cell.lv3{background:linear-gradient(145deg,#DE8B45,#C9661E);color:#fff;border-color:transparent}
+.heat-cell.today{box-shadow:inset 0 0 0 2px rgba(217,120,45,.32)}
+.heat-legend{display:flex;justify-content:flex-end;align-items:center;gap:4px;font-size:9px;color:var(--muted);margin-top:7px}
+.heat-legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-left:4px}
+.heat-legend .l0{background:#F7EDDF}.heat-legend .l1{background:#FBE7CE}.heat-legend .l2{background:#F2BE88}.heat-legend .l3{background:#D9782D}
+
+.wd-chart{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:104px;align-items:end;margin-top:10px}
+.wd-bar{width:100%;border-radius:7px 7px 3px 3px;background:#E9C9A2;min-height:3px}
+.wd-bar.max{background:linear-gradient(180deg,#DE8B45,#C9661E)}
+
+.insight-card{background:linear-gradient(160deg,#FFFDF7 0%,#FFF5E6 100%);border-color:#EFD9BA}
+.insight-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.insight-head h3{margin:2px 0 0;font-size:16px;letter-spacing:-.2px}
+.spark{
+  width:34px;height:34px;border-radius:12px;background:var(--orange-soft);color:var(--orange-deep);
+  display:grid;place-items:center;font-size:17px;flex:0 0 34px;
+}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.tag{font-size:10px;font-weight:700;padding:4px 8px;border-radius:999px;background:#F2E5D2;color:#7C5A38}
+.insights{list-style:none;margin:8px 0 0;padding:0}
+.insights li{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12.5px;line-height:1.6}
+.insights li:last-child{border-bottom:0;padding-bottom:0}
+.insights .dot{width:6px;height:6px;border-radius:50%;background:var(--orange);margin-top:7px;flex:0 0 6px}
+.insights .dot.green{background:var(--green)}
+.report-footnote{font-size:9.5px;color:var(--muted);margin:8px 2px 0;line-height:1.6}
+.top-day{
+  width:100%;display:flex;align-items:center;gap:9px;text-align:left;
+  border:1px solid var(--line);background:#FFFDF9;border-radius:13px;padding:9px 10px;margin-bottom:7px;
+}
+.top-day:last-child{margin-bottom:0}
+.top-day .rank{width:24px;height:24px;border-radius:8px;background:var(--orange-soft);color:var(--orange-deep);display:grid;place-items:center;font-size:11px;font-weight:800;flex:0 0 24px}
+.top-day .txt{flex:1;min-width:0;font-size:12.5px;font-weight:600}
+.top-day .txt small{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:1px}
+.top-day .n{font-size:11px;color:var(--orange-deep);font-weight:800}
+.empty-report{text-align:center;padding:24px 12px;color:var(--muted);font-size:12px}
+.empty-report b{display:block;color:var(--ink);font-size:14px;margin-bottom:4px}
+
+/* ---- 我的 ---- */
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.setting-row:last-child{border-bottom:0}
+.setting-row small{display:block;font-size:10.5px;color:var(--muted)}
+.mini-stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mini-chip{background:#F8F0E2;border-radius:10px;padding:6px 9px;font-size:10.5px;color:var(--muted)}
+.mini-chip b{color:var(--ink);font-size:12px}
+.test-summary{
+  margin-top:10px;border-radius:12px;padding:10px 12px;font-size:12px;font-weight:700;
+  background:var(--green-soft);color:#4F6539;display:flex;justify-content:space-between;gap:8px;
+}
+.test-summary.fail{background:#FBEDE9;color:var(--red)}
+.test-list{list-style:none;margin:8px 0 0;padding:0}
+.test-list li{display:flex;align-items:center;gap:8px;padding:6px 2px;font-size:11.5px;border-bottom:1px dashed var(--line)}
+.test-list li:last-child{border-bottom:0}
+.test-list .ico{width:16px;flex:0 0 16px;text-align:center}
+.test-list .ok{color:#5E7248}
+.test-list .bad{color:var(--red)}
+.test-list .nm{flex:1;min-width:0}
+.test-list .ms{font-size:10px;color:var(--muted)}
+.test-list .msg{display:block;font-size:10px;color:var(--red);margin-top:1px}
+
+/* ---- 底部 tab ---- */
+.tabbar{
+  position:fixed;left:50%;bottom:0;transform:translateX(-50%);
+  width:100%;max-width:460px;z-index:30;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:rgba(255,253,247,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+  padding:7px 6px calc(7px + env(safe-area-inset-bottom));
+}
+.tab{border:0;background:transparent;color:#9C8A75;font:inherit;font-size:11px;font-weight:600;padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tab .ti{font-size:19px;line-height:1.1}
+.tab.active{color:var(--orange-deep)}
+.tab.active .ti{transform:translateY(-1px)}
+
+/* ---- 弹层 ---- */
+.mask{position:fixed;inset:0;background:rgba(45,31,18,.44);z-index:40;display:none}
+.mask.show{display:block;animation:fadeIn .16s ease}
+.sheet{
+  position:fixed;left:50%;bottom:0;transform:translateX(-50%);
+  width:100%;max-width:460px;max-height:88vh;overflow:auto;z-index:41;
+  background:var(--paper);border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));
+  display:none;box-shadow:0 -12px 40px rgba(50,32,16,.18);
+}
+.sheet.show{display:block;animation:sheetUp .22s cubic-bezier(.22,.8,.3,1)}
+@keyframes sheetUp{from{transform:translate(-50%,24px);opacity:.5}to{transform:translate(-50%,0);opacity:1}}
+.sheet-grab{width:38px;height:4px;border-radius:4px;background:#DCCBB4;margin:2px auto 10px}
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.sheet-head b{font-size:15px}
+.sheet-head small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.x-btn{width:32px;height:32px;border-radius:50%;border:0;background:#F5EBDD;color:var(--muted);font-size:17px;line-height:1}
+.sheet-text{font-size:14px;line-height:1.7;white-space:pre-wrap;margin:10px 0 12px}
+.sheet-photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sheet-photo{margin:0;position:relative;border-radius:12px;overflow:hidden;background:#EEE;aspect-ratio:4/3}
+.sheet-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.sheet-photo figcaption{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.46);color:#fff;font-size:9px;padding:2px 6px;border-radius:8px}
+.sheet-actions{display:flex;gap:8px;margin-top:14px}
+.sheet-actions .btn{flex:1}
+.no-photo{font-size:11px;color:var(--muted);background:#F8F1E5;border-radius:10px;padding:10px;text-align:center}
+
+/* ---- 固定记一笔 & 记一笔弹层 ---- */
+.fab-bar{
+  position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:100%;max-width:460px;padding:0 14px;z-index:29;pointer-events:none;
+}
+.fab-btn{
+  width:100%;height:51px;border:0;border-radius:16px;pointer-events:auto;
+  background:linear-gradient(145deg,#E08436,#D9782D);color:#fff;
+  font:inherit;font-size:16px;font-weight:800;letter-spacing:.5px;
+  box-shadow:0 10px 24px rgba(180,95,28,.30);
+}
+.fab-btn:active{transform:scale(.99)}
+.add-sheet{max-height:90vh}
+.add-seg{margin:4px 0 12px}
+.add-pane[hidden]{display:none}
+.field-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#6E5A46;margin:12px 0 6px}
+.field-label .optional{font-weight:400;color:var(--muted);font-size:10.5px}
+.tag-badge{font-style:normal;font-size:9.5px;font-weight:800;border-radius:999px;padding:2px 7px;line-height:1.2}
+.tag-badge.main{background:#FBE9D6;color:var(--orange-deep)}
+.tag-badge.sub{background:#EAF0E2;color:#5E7A48;margin-left:3px}
+.flow-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.flow-field{display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:var(--muted)}
+.flow-field span{display:flex;align-items:center}
+.flow-field input{
+  width:100%;height:42px;border:1px solid var(--line);border-radius:11px;
+  background:#FFFDF8;padding:0 10px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);outline:none;
+}
+.flow-field input:focus{border-color:#D9B68D;box-shadow:0 0 0 3px rgba(217,120,45,.1)}
+.portion-row{display:flex;align-items:flex-end;gap:10px;margin-top:8px}
+.protein-chip{margin-left:auto;font-size:10.5px;color:var(--green);background:#EEF3E7;border-radius:999px;padding:5px 9px;white-space:nowrap}
+.meal-chips{display:flex;gap:6px;flex-wrap:wrap}
+.meal-chip{
+  border:1px solid var(--line);background:#FFFDF8;border-radius:999px;padding:7px 11px;
+  font:inherit;font-size:11.5px;font-weight:700;color:#7C6954;
+}
+.meal-chip.active{background:#FBE9D6;border-color:#EBC9A5;color:var(--orange-deep)}
+.text-input{
+  width:100%;height:40px;border:1px solid var(--line);border-radius:11px;
+  background:#FFFDF8;padding:0 10px;font:inherit;font-size:12px;color:var(--ink);outline:none;
+}
+.text-input:focus{border-color:#D9B68D}
+.save-btn{width:100%;margin-top:16px;height:48px;font-size:14px}
+
+/* ---- 大图 ---- */
+.lightbox{position:fixed;inset:0;background:#15100B;z-index:50;display:none;flex-direction:column}
+.lightbox.show{display:flex}
+.lb-top{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 6px;color:#F6EEDD}
+.lb-top span{font-size:12px;letter-spacing:1px}
+.lb-close{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px}
+.lb-stage{flex:1;display:flex;align-items:center;justify-content:center;position:relative;min-height:0}
+.lb-stage img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.lb-nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:56px;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;font-size:24px}
+.lb-nav.prev{left:10px}.lb-nav.next{right:10px}
+.lb-cap{padding:10px 20px calc(24px + env(safe-area-inset-bottom));color:#D9CBB8;font-size:11px;text-align:center}
+
+/* ---- toast ---- */
+.toast{
+  position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);
+  background:rgba(50,35,22,.92);color:#FFF8EC;font-size:12px;padding:9px 14px;border-radius:999px;
+  z-index:60;opacity:0;pointer-events:none;transition:.2s;max-width:80%;text-align:center;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width:480px){
+  .add-sheet input,.add-sheet textarea,.add-sheet select{font-size:16px}
+}
+@media (max-width:420px){
+  .brand small{display:none}
+  .quick-add-top{font-size:11.5px;padding:8px 9px}
+  .test-mini span{display:none}
+  .food-kcal b{font-size:24px}
+  .food-foot .btn{width:100%;margin-left:0}
+}
+@media (max-width:360px){
+  .log-time{flex-basis:42px;font-size:11.5px}
+  .event-time{flex-basis:40px}
+  .sheet-photos{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app has-fab">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">顿</span>
+      <div><b>顿顿记账</b><small>好料日历 · 吃喝流水</small></div>
+    </div>
+    <div class="top-actions">
+      <button class="test-mini" id="btnTestTop">🧪 <span>测试</span></button>
+    </div>
+  </header>
+
+  <div class="demo-tip"><span class="dot"></span><span>功能演示：数据只存在这台设备，照片压缩后保存，不联网、不识别</span></div>
+
+  <main class="viewport" id="stage">
+    <div class="pager" id="pager">
+    <!-- ================= 今日 ================= -->
+    <section class="view active" id="viewToday">
+      <div class="card">
+        <div class="spend-card">
+          <div class="ring-wrap">
+            <div class="ring" id="spendRing" style="--deg:0deg"></div>
+            <div class="ring-text"><b id="ringPct">0%</b><small>预算已用</small></div>
+          </div>
+          <div class="spend-main">
+            <span class="k">今日花销</span>
+            <div class="big"><b id="spendTotal">¥0.00</b><span>/ ¥<i id="budgetText">50</i></span></div>
+            <div class="left"><span id="spendLeft">还能花 ¥50.00</span> · 热量 <span id="heroKcal">0/1700</span> kcal</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card food-card">
+        <div class="card-head">
+          <div>
+            <h2>今日流水</h2>
+            <p class="card-desc" style="margin:4px 0 0">金额是主账，热量和蛋白是副账；点底部「记一笔」继续记。</p>
+          </div>
+        </div>
+
+        <div class="food-dash">
+          <div class="food-kcal-row">
+            <div class="food-kcal"><b id="foodKcal">0</b><span>/ <i id="foodTarget">1700</i> kcal</span></div>
+            <div class="food-pro"><b id="foodProtein">0</b><span>/ <i id="foodProteinTarget">130</i>g 蛋白</span></div>
+          </div>
+          <div class="kcal-bar"><i id="foodBar" style="width:0%"></i></div>
+          <div class="food-left" id="foodLeft">今天还能吃 1700 kcal</div>
+        </div>
+
+        <div class="plan-note">
+          <b>减脂口径</b> 68kg / 177cm / 22 岁男，BMR≈1681，轻活动 TDEE≈2020；目标 1700 kcal（缺口≈320），蛋白 130g（≈1.9g/kg）。
+        </div>
+
+        <div class="sec-title" style="margin:14px 0 8px"><h3>流水明细</h3><span id="foodCount">0 条</span></div>
+        <div id="todayFoods"></div>
+      </div>
+
+      <div class="card worklog-card">
+        <div class="card-head">
+          <div>
+            <h2>今日流水账</h2>
+            <p class="card-desc" style="margin:4px 0 0">今天做了什么工作，配张照片，日历里按时间排好。</p>
+          </div>
+          <button class="btn ghost btn-sm" id="btnAddWorklog" type="button">＋ 写一条</button>
+        </div>
+
+        <div class="sec-title" style="margin:14px 0 8px"><h3>今天的流水账</h3><span id="todayCount">0 件</span></div>
+        <div id="todayLogs"></div>
+      </div>
+    </section>
+
+    <!-- ================= 日历 ================= -->
+    <section class="view" id="viewCalendar">
+      <div class="card cal-card">
+        <div class="cal-head">
+          <div class="cal-nav"><button type="button" id="calPrev" aria-label="上个月">‹</button></div>
+          <h2 id="calTitle">2026年12月</h2>
+          <div class="cal-nav"><button type="button" id="calNext" aria-label="下个月">›</button></div>
+        </div>
+        <div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend"><span><i></i>有流水账</span><span>点日期查看当天</span></div>
+
+        <div class="day-panel">
+          <div class="day-head"><h3 id="dayTitle">今天</h3><span id="dayCount"></span></div>
+          <div id="dayEvents"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 报告 ================= -->
+    <section class="view" id="viewReport">
+      <div class="segmented" id="reportSeg" role="tablist" aria-label="报告周期">
+        <span class="seg-pill" id="segPill"></span>
+        <button class="seg active" data-period="week" role="tab">周报</button>
+        <button class="seg" data-period="month" role="tab">月报</button>
+      </div>
+      <div id="reportBody"></div>
+    </section>
+
+    <!-- ================= 我的 ================= -->
+    <section class="view" id="viewMine">
+      <div class="card">
+        <div class="card-head"><h2>备份与恢复</h2><span class="hint">v3 结构</span></div>
+        <p class="card-desc">备份里包含流水账、今日流水、照片、设置；文件名带日期时间，换手机直接导入。</p>
+        <div class="btn-row">
+          <button class="btn primary" id="btnExport">导出完整备份</button>
+          <button class="btn ghost" id="btnCsv">导出流水账 CSV</button>
+        </div>
+        <button class="btn line" id="btnCsvFood">导出今日流水 CSV（含金额/热量/蛋白）</button>
+        <button class="btn line" id="btnImport">从备份恢复</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <div class="mini-stats" id="backupStats"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>自动测试</h2><span class="hint">交付前自检</span></div>
+        <p class="card-desc">日期、排序、照片压缩、食物搜索、热量蛋白、金额餐次、备份导入导出、周报月报统计等 23 项，跑一遍再交付。</p>
+        <button class="btn primary" id="btnRunTest" style="width:100%">运行测试</button>
+        <div id="testResults"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>热量数据口径</h2><span class="hint">常见份量估算</span></div>
+        <p class="card-desc" style="margin-bottom:8px">参考中国疾控中心营养与健康所食物成分、肯德基/麦当劳公开营养表、常见外卖份量整理；每份按常规份量估，实际会有约 ±15% 浮动。</p>
+        <div class="plan-note" style="margin-top:0">炸鸡套餐按“堡 + 中薯 + 中可”计；猪脚饭默认含一块炸猪排；火锅、麻辣烫按一人份估。热量是估算，不是实验室数据，用来做趋势和上限提醒。</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>演示数据</h2></div>
+        <div class="setting-row"><div>流水账条数<small id="mineRange">—</small></div><b id="mineLogs">0</b></div>
+        <div class="setting-row"><div>今日流水条数<small id="mineMealRange">—</small></div><b id="mineMeals">0</b></div>
+        <div class="setting-row"><div>照片<small>压缩后估算占用</small></div><b id="minePhotos">0</b></div>
+        <div class="setting-row"><div>存储方式<small id="mineMode">—</small></div><b id="mineBytes">0 MB</b></div>
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn ghost" id="btnClearDemo">清空示例</button>
+          <button class="btn danger" id="btnClearAll">清空全部</button>
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <div class="fab-bar" id="fabBar">
+    <button class="fab-btn" id="btnAddFlow" type="button">＋ 记一笔</button>
+  </div>
+
+  <nav class="tabbar">
+    <button class="tab active" data-tab="today">
+      <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+      <span>今日</span>
+    </button>
+    <button class="tab" data-tab="calendar">
+      <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg></span>
+      <span>好料日历</span>
+    </button>
+    <button class="tab" data-tab="report">
+      <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/></svg></span>
+      <span>报告</span>
+    </button>
+    <button class="tab" data-tab="mine">
+      <span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>
+      <span>我的</span>
+    </button>
+  </nav>
+</div>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="detailSheet"></div>
+<div class="sheet add-sheet" id="addSheet">
+  <div class="sheet-grab"></div>
+  <div class="sheet-head">
+    <div><b>记一笔</b><small id="addSub">主账记金额，副账记热量</small></div>
+    <button class="x-btn" type="button" data-close-add>×</button>
+  </div>
+
+  <div class="segmented add-seg" id="addSeg">
+    <span class="seg-pill" id="addPill"></span>
+    <button class="seg active" data-add-mode="flow" type="button">单笔流水</button>
+    <button class="seg" data-add-mode="worklog" type="button">记个流水账</button>
+  </div>
+
+  <div class="add-pane" id="paneFlow">
+    <form id="foodForm">
+      <div class="field-label">吃了 / 买了什么 <span class="tag-badge main">主账</span></div>
+      <div class="food-search">
+        <input id="foodInput" type="text" autocomplete="off" placeholder="比如 猪脚饭、珍珠奶茶、麦辣套餐">
+        <div id="foodSuggest" class="suggest" hidden></div>
+      </div>
+      <div id="foodPicked" class="food-picked" hidden></div>
+
+      <div class="flow-row">
+        <label class="flow-field"><span>金额（元）</span><input id="foodAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+        <label class="flow-field"><span>热量（kcal）<i class="tag-badge sub">副账</i></span><input id="foodKcalInput" type="number" inputmode="numeric" min="0" step="1" placeholder="自动带出"></label>
+      </div>
+
+      <div class="portion-row">
+        <label class="mini-field">份量
+          <select id="foodQty">
+            <option value="0.5">半份</option>
+            <option value="1" selected>1 份</option>
+            <option value="1.5">1.5 份</option>
+            <option value="2">2 份</option>
+          </select>
+        </label>
+        <span class="protein-chip" id="foodProteinLine">选食物后自动算蛋白</span>
+      </div>
+
+      <div class="field-label">算哪一顿</div>
+      <div class="meal-chips" id="foodMealChips">
+        <button type="button" class="meal-chip" data-meal="早餐">🥣 早餐</button>
+        <button type="button" class="meal-chip" data-meal="午餐">🍚 午餐</button>
+        <button type="button" class="meal-chip" data-meal="晚餐">🍜 晚餐</button>
+        <button type="button" class="meal-chip" data-meal="加餐">🍎 加餐</button>
+      </div>
+
+      <div class="field-label">备注 <span class="optional">可不填</span></div>
+      <input id="foodNote" class="text-input" type="text" maxlength="40" placeholder="半糖、去冰、食堂一楼">
+
+      <button class="btn primary save-btn" type="submit" id="btnSaveFood">存进去</button>
+    </form>
+  </div>
+
+  <div class="add-pane" id="paneWorklog" hidden>
+    <form id="logForm">
+      <div class="field-label">今天做了什么</div>
+      <div class="time-row">
+        <label class="time-field">时间 <input type="text" id="logTime" inputmode="numeric" maxlength="5" placeholder="09:20" autocomplete="off" required></label>
+        <button type="button" class="photo-btn" id="btnPickPhoto">＋ 照片</button>
+        <input type="file" id="photoInput" accept="image/*" multiple hidden>
+      </div>
+      <textarea id="logText" maxlength="120" placeholder="比如：上午改完流水账的添加入口，下午跑了一遍自动测试"></textarea>
+      <div class="photo-strip" id="draftPhotos"></div>
+      <div class="form-foot">
+        <small id="photoHint">最多 4 张 · 自动压到 1000px</small>
+        <button type="submit" class="btn primary" id="btnSaveLog">存进去</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <div class="lb-top"><span id="lbCount">1 / 1</span><button class="lb-close" id="lbClose">×</button></div>
+  <div class="lb-stage">
+    <button class="lb-nav prev" id="lbPrev">‹</button>
+    <img id="lbImg" alt="流水账照片">
+    <button class="lb-nav next" id="lbNext">›</button>
+  </div>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* =========================================================
+   0. 小工具
+   ========================================================= */
+const LS_KEY = 'ddjz_worklog_demo_v1';
+const PH_PREFIX = 'ddjz_worklog_photo_';
+const MAX_PHOTOS = 4;
+const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function fmtDate(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function fmtMD(dateStr){ const p=String(dateStr).split('-'); return parseInt(p[1],10)+'月'+parseInt(p[2],10)+'日'; }
+function normalizeTime(v){
+  const m=String(v||'').trim().match(/^(\d{1,2})[：:](\d{1,2})$/);
+  if(!m) return v;
+  const h=Math.min(23,Math.max(0,parseInt(m[1],10)));
+  const mi=Math.min(59,Math.max(0,parseInt(m[2],10)));
+  return pad2(h)+':'+pad2(mi);
+}
+function todayStr(){ return fmtDate(new Date()); }
+function parseDate(s){ const p=s.split('-').map(Number); return new Date(p[0],p[1]-1,p[2]); }
+function addDays(d,n){ const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()+n); return x; }
+function weekdayOf(dateStr){ return ['周日','周一','周二','周三','周四','周五','周六'][parseDate(dateStr).getDay()]; }
+function nowTime(){ const d=new Date(); return pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+function timeAgo(mins){
+  const n=new Date();
+  const d=new Date(n.getTime()-mins*60000);
+  if(d.getDate()!==n.getDate()) return '00:01';
+  return pad2(d.getHours())+':'+pad2(d.getMinutes());
+}
+function uid(p){ return p+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function fmtBytes(n){ if(!n) return '0 KB'; if(n<1024*1024) return Math.round(n/1024)+' KB'; return (n/1048576).toFixed(1)+' MB'; }
+function byTime(a,b){ return String(a.time).localeCompare(String(b.time)); }
+
+/* =========================================================
+   1. 照片存储：IndexedDB 优先，失败回落 localStorage
+   ========================================================= */
+const PhotoStore = {
+  idb:null,
+  cache:new Map(),
+  mode:'idb',
+  init(){
+    return new Promise(resolve=>{
+      let done=false;
+      const finish=(mode)=>{ if(done) return; done=true; this.mode=mode; resolve(mode); };
+      try{
+        const req=indexedDB.open('ddjz_worklog_demo',1);
+        req.onupgradeneeded=()=>{ const db=req.result; if(!db.objectStoreNames.contains('photos')) db.createObjectStore('photos'); };
+        req.onsuccess=()=>{ this.idb=req.result; finish('idb'); };
+        req.onerror=()=>finish('local');
+        req.onblocked=()=>finish('local');
+        setTimeout(()=>{ if(!this.idb) finish('local'); },1600);
+      }catch(e){ finish('local'); }
+    });
+  },
+  async put(id,dataUrl){
+    this.cache.set(id,dataUrl);
+    if(this.idb){
+      try{
+        await new Promise((res,rej)=>{
+          const tx=this.idb.transaction('photos','readwrite');
+          tx.objectStore('photos').put(dataUrl,id);
+          tx.oncomplete=res; tx.onerror=()=>rej(tx.error);
+        });
+        return true;
+      }catch(e){ /* 落回 localStorage */ }
+    }
+    try{ localStorage.setItem(PH_PREFIX+id,dataUrl); return true; }
+    catch(e){ return false; }
+  },
+  async get(id){
+    if(this.cache.has(id)) return this.cache.get(id);
+    let url=null;
+    if(this.idb){
+      url=await new Promise(res=>{
+        try{
+          const tx=this.idb.transaction('photos','readonly');
+          const r=tx.objectStore('photos').get(id);
+          r.onsuccess=()=>res(r.result||null); r.onerror=()=>res(null);
+        }catch(e){ res(null); }
+      });
+    }
+    if(!url){ try{ url=localStorage.getItem(PH_PREFIX+id); }catch(e){} }
+    if(url) this.cache.set(id,url);
+    return url;
+  },
+  async del(id){
+    this.cache.delete(id);
+    if(this.idb){
+      try{ await new Promise(res=>{ const tx=this.idb.transaction('photos','readwrite'); tx.objectStore('photos').delete(id); tx.oncomplete=res; tx.onerror=res; }); }catch(e){}
+    }
+    try{ localStorage.removeItem(PH_PREFIX+id); }catch(e){}
+  }
+};
+
+/* =========================================================
+   2. 数据层
+   ========================================================= */
+const FOOD_DB=[
+  {id:'zhujiaofan',name:'猪脚饭',emoji:'🍖',kcal:900,protein:40,portion:'1份约500g',aliases:['猪脚','猪脚饭','猪蹄饭','猪排饭','隆江猪脚饭'],note:'默认含一块炸猪排'},
+  {id:'bianshi',name:'扁食拌面',emoji:'🍜',kcal:650,protein:30,portion:'1份',aliases:['扁食','拌面','馄饨拌面','扁食面']},
+  {id:'shengtang',name:'生烫牛肉米线加吊龙',emoji:'🍲',kcal:750,protein:35,portion:'1份',aliases:['生烫','牛肉米线','吊龙','米线']},
+  {id:'shiguobanfan',name:'石锅拌饭',emoji:'🍚',kcal:700,protein:26,portion:'1份',aliases:['拌饭','石锅饭','韩式拌饭']},
+  {id:'beefhotpot',name:'牛肉火锅',emoji:'🍲',kcal:800,protein:50,portion:'1人份',aliases:['火锅','牛肉锅','潮汕牛肉火锅']},
+  {id:'shiguotudoufen',name:'石锅土豆粉',emoji:'🍲',kcal:550,protein:12,portion:'1份',aliases:['土豆粉','砂锅土豆粉','石锅粉']},
+  {id:'jituifan',name:'鸡腿饭',emoji:'🍗',kcal:620,protein:32,portion:'1份',aliases:['鸡腿','鸡腿饭','炸鸡腿饭']},
+  {id:'malatang',name:'麻辣烫',emoji:'🌶️',kcal:600,protein:20,portion:'1份约500g',aliases:['麻辣烫','冒菜','麻辣拌']},
+  {id:'shachamian',name:'沙茶面',emoji:'🍜',kcal:650,protein:28,portion:'1份',aliases:['沙茶','沙茶面']},
+  {id:'hailijian',name:'海蛎煎',emoji:'🦪',kcal:450,protein:18,portion:'1份',aliases:['海蛎煎','蚵仔煎','蚝仔煎']},
+  {id:'mianxianhu',name:'面线糊',emoji:'🥣',kcal:350,protein:15,portion:'1碗',aliases:['面线','面线糊']},
+  {id:'shaorouzong',name:'烧肉粽',emoji:'🍙',kcal:500,protein:18,portion:'1个',aliases:['肉粽','粽子','烧肉粽']},
+  {id:'jiangmaya',name:'姜母鸭',emoji:'🦆',kcal:700,protein:45,portion:'小份',aliases:['姜母鸭','鸭子']},
+  {id:'siguotang',name:'四果汤',emoji:'🍧',kcal:250,protein:4,portion:'1碗',aliases:['四果汤','糖水','石花膏']},
+  {id:'changfen',name:'肠粉',emoji:'🥟',kcal:420,protein:18,portion:'1份加蛋肉',aliases:['肠粉','蛋肉肠粉']},
+  {id:'lanzhou',name:'兰州拉面',emoji:'🍜',kcal:550,protein:25,portion:'1碗',aliases:['拉面','兰州拉面','牛肉面']},
+  {id:'huangmenji',name:'黄焖鸡米饭',emoji:'🍗',kcal:700,protein:35,portion:'1份',aliases:['黄焖鸡','黄焖鸡米饭']},
+  {id:'luosifen',name:'螺蛳粉',emoji:'🍜',kcal:600,protein:18,portion:'1份',aliases:['螺蛳粉','螺狮粉']},
+  {id:'suancaiyu',name:'酸菜鱼',emoji:'🐟',kcal:650,protein:45,portion:'1人份',aliases:['酸菜鱼']},
+  {id:'shuizhuniurou',name:'水煮牛肉',emoji:'🌶️',kcal:750,protein:45,portion:'1人份',aliases:['水煮牛肉','水煮肉片']},
+  {id:'shaokao',name:'烧烤',emoji:'🍢',kcal:700,protein:30,portion:'10串',aliases:['烧烤','烤串','撸串']},
+  {id:'zhaji',name:'炸鸡',emoji:'🍗',kcal:500,protein:30,portion:'2块',aliases:['炸鸡','炸鸡块']},
+  {id:'pizza',name:'披萨',emoji:'🍕',kcal:500,protein:22,portion:'2块',aliases:['披萨','比萨']},
+  {id:'naicha',name:'奶茶',emoji:'🧋',kcal:450,protein:5,portion:'中杯全糖',aliases:['奶茶','珍珠奶茶']},
+  {id:'kele',name:'可乐',emoji:'🥤',kcal:210,protein:0,portion:'中杯',aliases:['可乐','肥宅快乐水']},
+  {id:'mifan',name:'白米饭',emoji:'🍚',kcal:230,protein:5,portion:'1碗',aliases:['米饭','白饭','饭']},
+  {id:'jidan',name:'鸡蛋',emoji:'🥚',kcal:78,protein:6,portion:'1个',aliases:['鸡蛋','蛋','水煮蛋']},
+  {id:'doujiang',name:'豆浆',emoji:'🥛',kcal:80,protein:7,portion:'1杯无糖',aliases:['豆浆']},
+  {id:'youtiao',name:'油条',emoji:'🥖',kcal:270,protein:4,portion:'1根',aliases:['油条']},
+  {id:'roubao',name:'肉包',emoji:'🥟',kcal:250,protein:10,portion:'1个',aliases:['包子','肉包','大肉包']},
+  {id:'niunai',name:'牛奶',emoji:'🥛',kcal:160,protein:8,portion:'250ml',aliases:['牛奶','纯牛奶']},
+  {id:'pingguo',name:'苹果',emoji:'🍎',kcal:95,protein:0.5,portion:'1个',aliases:['苹果']},
+  {id:'xiangjiao',name:'香蕉',emoji:'🍌',kcal:105,protein:1.3,portion:'1根',aliases:['香蕉']},
+  {id:'quanmaimianbao',name:'全麦面包',emoji:'🍞',kcal:160,protein:8,portion:'2片',aliases:['面包','全麦面包','吐司']},
+  {id:'jixiong',name:'鸡胸肉',emoji:'🍗',kcal:165,protein:31,portion:'100g',aliases:['鸡胸','鸡胸肉']},
+  {id:'xilanhua',name:'西兰花',emoji:'🥦',kcal:34,protein:2.8,portion:'100g',aliases:['西兰花','花椰菜']},
+  {id:'suannai',name:'无糖酸奶',emoji:'🥛',kcal:90,protein:9,portion:'150g',aliases:['酸奶','无糖酸奶']},
+  {id:'danbaifen',name:'蛋白粉',emoji:'🥤',kcal:120,protein:24,portion:'1勺',aliases:['蛋白粉','乳清蛋白']},
+  {id:'natie',name:'拿铁',emoji:'☕',kcal:180,protein:9,portion:'中杯',aliases:['拿铁','咖啡']},
+  {id:'meishi',name:'美式',emoji:'☕',kcal:5,protein:0,portion:'中杯',aliases:['美式','黑咖啡']},
+  {id:'kfcxiangla',name:'肯德基香辣鸡腿堡',emoji:'🍔',kcal:620,protein:34,portion:'1个',aliases:['香辣鸡腿堡','香辣堡','KFC香辣鸡腿堡']},
+  {id:'kfcxianglataocan',name:'肯德基香辣鸡腿堡套餐',emoji:'🍟',kcal:1050,protein:39,portion:'堡+中薯+中可',aliases:['香辣套餐','香辣鸡腿堡套餐','肯德基套餐']},
+  {id:'kfcyuanwei',name:'肯德基吮指原味鸡',emoji:'🍗',kcal:320,protein:26,portion:'1块',aliases:['原味鸡','吮指原味鸡']},
+  {id:'kfcjikuai',name:'肯德基上校鸡块',emoji:'🍗',kcal:230,protein:13,portion:'5块',aliases:['上校鸡块','鸡块']},
+  {id:'kfcjuan',name:'肯德基老北京鸡肉卷',emoji:'🌯',kcal:500,protein:25,portion:'1个',aliases:['鸡肉卷','老北京','老北京鸡肉卷']},
+  {id:'kfcshutiao',name:'肯德基薯条',emoji:'🍟',kcal:320,protein:5,portion:'中份',aliases:['薯条','中薯']},
+  {id:'kfcdanta',name:'肯德基蛋挞',emoji:'🥧',kcal:200,protein:4,portion:'1个',aliases:['蛋挞','葡式蛋挞']},
+  {id:'mcdjuwuba',name:'麦当劳巨无霸',emoji:'🍔',kcal:550,protein:25,portion:'1个',aliases:['巨无霸','bigmac']},
+  {id:'mcdjuwubataocan',name:'麦当劳巨无霸套餐',emoji:'🍟',kcal:1000,protein:30,portion:'堡+中薯+中可',aliases:['巨无霸套餐','麦当劳套餐']},
+  {id:'mcdmaila',name:'麦当劳麦辣鸡腿堡',emoji:'🍔',kcal:520,protein:25,portion:'1个',aliases:['麦辣','麦辣鸡腿堡']},
+  {id:'mcdmailataocan',name:'麦当劳麦辣鸡腿堡套餐',emoji:'🍟',kcal:980,protein:30,portion:'堡+中薯+中可',aliases:['麦辣套餐','麦辣鸡腿堡套餐']},
+  {id:'mcdbanshao',name:'麦当劳板烧鸡腿堡',emoji:'🍔',kcal:400,protein:28,portion:'1个',aliases:['板烧','板烧鸡腿堡']},
+  {id:'mcdbanshaotaocan',name:'麦当劳板烧鸡腿堡套餐',emoji:'🍟',kcal:850,protein:33,portion:'堡+中薯+中可',aliases:['板烧套餐','板烧鸡腿堡套餐']},
+  {id:'mcdshutiao',name:'麦当劳中薯条',emoji:'🍟',kcal:320,protein:5,portion:'中份',aliases:['麦当劳薯条','中薯条']},
+  {id:'mcdmaileji',name:'麦当劳麦乐鸡',emoji:'🍗',kcal:230,protein:13,portion:'5块',aliases:['麦乐鸡','麦乐鸡块']},
+  {id:'mcdtiantong',name:'麦当劳甜筒',emoji:'🍦',kcal:150,protein:4,portion:'1个',aliases:['甜筒','冰淇淋']}
+];
+const FOOD_BY_ID={};
+FOOD_DB.forEach(f=>{ FOOD_BY_ID[f.id]=f; });
+const FOOD_PRICE={zhujiaofan:18,bianshi:12,shengtang:22,shiguobanfan:18,beefhotpot:80,shiguotudoufen:15,jituifan:15,malatang:22,shachamian:15,hailijian:18,mianxianhu:10,shaorouzong:8,jiangmaya:58,siguotang:8,changfen:10,lanzhou:15,huangmenji:18,luosifen:15,suancaiyu:50,shuizhuniurou:50,shaokao:50,zhaji:25,pizza:50,naicha:15,kele:4,mifan:2,jidan:2,doujiang:3,youtiao:3,roubao:3,niunai:4,pingguo:5,xiangjiao:3,quanmaimianbao:8,jixiong:10,xilanhua:5,suannai:6,danbaifen:8,natie:20,meishi:12,kfcxianglataocan:35,kfcxiangla:20,kfcyuanwei:12,kfcjikuai:12,kfcjuan:18,kfcshutiao:12,kfcdanta:7,mcdjuwubataocan:35,mcdjuwuba:25,mcdmailataocan:32,mcdmaila:22,mcdbanshaotaocan:30,mcdbanshao:18,mcdshutiao:12,mcdmaileji:12,mcdtiantong:6};
+
+function defaultState(){
+  return { version:2, seeded:false, foodSeeded:false, logs:[], foods:[], settings:{ budget:50, kcalTarget:1700, proteinTarget:130 } };
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(raw){
+      const s=JSON.parse(raw);
+      if(s && Array.isArray(s.logs)){
+        const st=Object.assign(defaultState(),s);
+        st.foods=Array.isArray(s.foods)?s.foods.map(f=>({
+          ...f,
+          amount:Number(f.amount)||0,
+          meal:f.meal||mealOfTime(f.time)
+        })):[];
+        st.settings=Object.assign({budget:50,kcalTarget:1700,proteinTarget:130},s.settings||{});
+        if(st.settings.kcalTarget===1500) st.settings.kcalTarget=1700;
+        return st;
+      }
+    }
+  }catch(e){}
+  return defaultState();
+}
+let appState=loadState();
+
+function saveState(){
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(appState)); return true; }
+  catch(e){ toast('本机存储满了，先导出备份再清照片'); return false; }
+}
+
+function validateLogInput(text,time){
+  if(!String(text||'').trim()) throw new Error('事项不能为空');
+  if(!/^\d{2}:\d{2}$/.test(String(time||''))) throw new Error('时间格式不对');
+  return true;
+}
+function makeLog(o){
+  validateLogInput(o.text,o.time);
+  return {
+    id:o.id||uid('l'),
+    date:o.date||todayStr(),
+    time:o.time,
+    text:String(o.text).trim(),
+    photos:Array.isArray(o.photos)?o.photos:[],
+    createdAt:o.createdAt||Date.now(),
+    demo:!!o.demo
+  };
+}
+function mealOfTime(time){
+  const h=parseInt(String(time||'12:00').slice(0,2),10);
+  if(h<10) return '早餐';
+  if(h<15) return '午餐';
+  if(h<21) return '晚餐';
+  return '加餐';
+}
+function makeMeal(o){
+  const food=FOOD_BY_ID[o.foodId];
+  if(!food) throw new Error('食物库里没有这个');
+  const qty=Number(o.qty)||1;
+  const time=/^\d{2}:\d{2}$/.test(String(o.time||''))?o.time:nowTime();
+  const amount=Math.round((Number(o.amount)||0)*100)/100;
+  return {
+    id:o.id||uid('f'),
+    date:o.date||todayStr(),
+    time,
+    foodId:food.id,
+    name:food.name,
+    emoji:food.emoji,
+    qty,
+    amount,
+    meal:o.meal||mealOfTime(time),
+    note:String(o.note||'').slice(0,40),
+    kcal:o.kcal!=null?Math.max(0,Math.round(Number(o.kcal)||0)):Math.round(food.kcal*qty),
+    protein:Math.round(food.protein*qty*10)/10,
+    createdAt:o.createdAt||Date.now(),
+    demo:!!o.demo
+  };
+}
+function sortMeals(meals){
+  return [...meals].sort((a,b)=> a.date===b.date ? byTime(a,b) : String(a.date).localeCompare(String(b.date)));
+}
+function dayMeals(date){
+  return appState.foods.filter(f=>f.date===date).sort(byTime);
+}
+function mealTotals(date){
+  let kcal=0,protein=0,amount=0;
+  dayMeals(date).forEach(f=>{
+    kcal+=Number(f.kcal)||0;
+    protein+=Number(f.protein)||0;
+    amount+=Number(f.amount)||0;
+  });
+  return {kcal,protein:Math.round(protein*10)/10,amount:Math.round(amount*100)/100};
+}
+function searchFoods(q){
+  const key=String(q||'').trim().toLowerCase().replace(/\s+/g,'');
+  if(!key) return [];
+  const scored=[];
+  for(const f of FOOD_DB){
+    const keys=[f.name].concat(f.aliases||[]).map(x=>String(x).toLowerCase());
+    let best=0;
+    for(const k of keys){
+      if(k===key) best=Math.max(best,100);
+      else if(k.startsWith(key)) best=Math.max(best,80);
+      else if(k.includes(key)) best=Math.max(best,60);
+    }
+    if(best) scored.push({f,score:best});
+  }
+  scored.sort((a,b)=> b.score-a.score ||
+    ((b.f.name.includes('套餐')?1:0)-(a.f.name.includes('套餐')?1:0)) ||
+    a.f.kcal-b.f.kcal);
+  return scored.slice(0,6).map(x=>x.f);
+}
+function sortLogs(logs){
+  return [...logs].sort((a,b)=> a.date===b.date ? byTime(a,b) : String(a.date).localeCompare(String(b.date)));
+}
+function groupByDate(logs){
+  const map={};
+  logs.forEach(l=>{ (map[l.date]=map[l.date]||[]).push(l); });
+  Object.keys(map).forEach(k=>map[k].sort(byTime));
+  return map;
+}
+function usageStats(logs){
+  let photos=0, bytes=0;
+  logs.forEach(l=>(l.photos||[]).forEach(p=>{ photos++; bytes += (p.size||0); }));
+  return {photos,bytes};
+}
+function orphanPhotos(oldLogs,newLogs){
+  const alive=new Set();
+  newLogs.forEach(l=>(l.photos||[]).forEach(p=>alive.add(p.id)));
+  const dead=[];
+  oldLogs.forEach(l=>(l.photos||[]).forEach(p=>{ if(!alive.has(p.id)) dead.push(p.id); }));
+  return dead;
+}
+
+/* =========================================================
+   3. 备份 / 导出
+   ========================================================= */
+const Backup = {
+  async build(logs,settings,resolvePhoto,foods){
+    const photos=[];
+    for(const log of logs){
+      for(const p of (log.photos||[])){
+        let dataUrl=null;
+        try{ dataUrl=await resolvePhoto(p.id); }catch(e){}
+        if(dataUrl) photos.push({id:p.id,logId:log.id,dataUrl});
+      }
+    }
+    const meals=Array.isArray(foods)?foods:[];
+    return {
+      app:'顿顿记账',
+      schema:3,
+      appVersion:'v1.2.0-demo',
+      exportedAt:new Date().toISOString(),
+      summary:{ logs:logs.length, photos:photos.length, days:new Set(logs.map(l=>l.date)).size, meals:meals.length },
+      data:{ settings:settings||{}, worklogs:logs, meals, photos }
+    };
+  },
+  parse(input){
+    const obj=typeof input==='string'?JSON.parse(input):input;
+    if(!obj || obj.app!=='顿顿记账') throw new Error('不是顿顿记账的备份文件');
+    const data=obj.data||{};
+    const rawLogs=data.worklogs||obj.logs||[];
+    if(!Array.isArray(rawLogs)) throw new Error('备份里的流水不是数组');
+    const logs=rawLogs.map(l=>{
+      if(!l || !l.date || !l.time || !l.text) throw new Error('有流水记录缺字段');
+      return {
+        id:l.id||uid('l'),
+        date:l.date,
+        time:l.time,
+        text:String(l.text),
+        photos:Array.isArray(l.photos)?l.photos.map(p=>({id:p.id||uid('p'),w:p.w,h:p.h,size:p.size||0,dataUrl:p.dataUrl||null})):[],
+        createdAt:l.createdAt||Date.now(),
+        demo:!!l.demo
+      };
+    });
+    const rawMeals=data.meals||obj.meals||[];
+    if(!Array.isArray(rawMeals)) throw new Error('备份里的今日流水不是数组');
+    const meals=rawMeals.map(m=>{
+      if(!m || !m.date || !m.name) throw new Error('有今日流水记录缺字段');
+      return {
+        id:m.id||uid('f'),
+        date:m.date,
+        time:/^\d{2}:\d{2}$/.test(String(m.time||''))?m.time:'12:00',
+        foodId:m.foodId||'',
+        name:String(m.name),
+        emoji:m.emoji||'🍽️',
+        qty:Number(m.qty)||1,
+        amount:Math.round((Number(m.amount)||0)*100)/100,
+        meal:m.meal||mealOfTime(m.time),
+        note:String(m.note||''),
+        kcal:Number(m.kcal)||0,
+        protein:Number(m.protein)||0,
+        createdAt:m.createdAt||Date.now(),
+        demo:!!m.demo
+      };
+    });
+    const photos=Array.isArray(data.photos)?data.photos.slice():[];
+    logs.forEach(l=>l.photos.forEach(p=>{ if(p.dataUrl && !photos.some(x=>x.id===p.id)) photos.push({id:p.id,dataUrl:p.dataUrl}); }));
+    return { app:'顿顿记账', schema:obj.schema||1, settings:data.settings||obj.settings||{}, worklogs:logs, meals, photos, hasMeals:Array.isArray(data.meals)||Array.isArray(obj.meals) };
+  },
+  csv(logs){
+    const head=['日期','时间','星期','事项','照片数'];
+    const rows=[head];
+    sortLogs(logs).forEach(l=>rows.push([l.date,l.time,weekdayOf(l.date),l.text,(l.photos||[]).length]));
+    const escCsv=v=>{
+      const s=String(v==null?'':v);
+      return /[",\n\r]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+    };
+    return '\uFEFF'+rows.map(r=>r.map(escCsv).join(',')).join('\r\n');
+  },
+  foodCsv(foods){
+    const head=['日期','时间','餐次','食物','份量','金额元','热量kcal','蛋白g','备注'];
+    const rows=[head];
+    sortMeals(foods||[]).forEach(m=>rows.push([m.date,m.time,m.meal||mealOfTime(m.time),m.name,(m.qty||1)+'份',Number(m.amount||0).toFixed(2),m.kcal,m.protein,m.note||'']));
+    const escCsv=v=>{
+      const s=String(v==null?'':v);
+      return /[",\n\r]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+    };
+    return '\uFEFF'+rows.map(r=>r.map(escCsv).join(',')).join('\r\n');
+  },
+  stamp(){
+    const d=new Date();
+    return ''+d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+'-'+pad2(d.getHours())+pad2(d.getMinutes());
+  },
+  filename(ext){
+    return '顿顿记账-备份-'+this.stamp()+'.'+ext;
+  }
+};
+
+/* =========================================================
+   4. 图片压缩
+   ========================================================= */
+function compressImage(file,maxDim=1000,quality=0.7){
+  return new Promise((resolve,reject)=>{
+    if(!file || !(file.type||'').startsWith('image/')) return reject(new Error('不是图片文件'));
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('文件读取失败'));
+    reader.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>reject(new Error('这张图打不开，换一张试试'));
+      img.onload=()=>{
+        const ratio=Math.min(1,maxDim/Math.max(img.width,img.height));
+        const w=Math.max(1,Math.round(img.width*ratio));
+        const h=Math.max(1,Math.round(img.height*ratio));
+        const c=document.createElement('canvas');
+        c.width=w; c.height=h;
+        const ctx=c.getContext('2d');
+        ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
+        const dataUrl=c.toDataURL('image/jpeg',quality);
+        resolve({dataUrl,w,h,size:Math.round(dataUrl.length*0.75)});
+      };
+      img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function makePlaceholder(kind,idx){
+  const W=900,H=600;
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const ctx=c.getContext('2d');
+  const palettes=[['#E7A267','#C86B35'],['#8FA976','#5F7B4C'],['#D9A84E','#B67C2F'],['#B98A6E','#8B5E45']];
+  const p=palettes[idx%palettes.length];
+  const g=ctx.createLinearGradient(0,0,W,H); g.addColorStop(0,p[0]); g.addColorStop(1,p[1]);
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,255,255,.10)';
+  ctx.beginPath(); ctx.arc(770,80,170,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.arc(100,530,120,0,Math.PI*2); ctx.fill();
+
+  ctx.strokeStyle='rgba(255,255,255,.94)';
+  ctx.fillStyle='rgba(255,255,255,.94)';
+  ctx.lineWidth=7; ctx.lineJoin='round'; ctx.lineCap='round';
+  const cx=450, cy=280;
+
+  if(kind===0){ // 笔记本电脑
+    ctx.strokeRect(cx-170,cy-140,340,225);
+    ctx.beginPath(); ctx.moveTo(cx-225,cy+92); ctx.lineTo(cx+225,cy+92); ctx.lineTo(cx+192,cy+130); ctx.lineTo(cx-192,cy+130); ctx.closePath(); ctx.stroke();
+    ctx.lineWidth=4;
+    for(let i=0;i<4;i++){
+      ctx.beginPath(); ctx.moveTo(cx-128,cy-98+i*36); ctx.lineTo(cx-40+(i%2)*30,cy-98+i*36); ctx.stroke();
+    }
+  }else if(kind===1){ // 笔记本和笔
+    ctx.strokeRect(cx-170,cy-150,315,290);
+    ctx.lineWidth=5;
+    for(let i=0;i<5;i++){
+      ctx.beginPath(); ctx.arc(cx-170,cy-112+i*58,9,0,Math.PI*2); ctx.stroke();
+    }
+    for(let i=0;i<5;i++){
+      ctx.beginPath(); ctx.moveTo(cx-105,cy-105+i*52); ctx.lineTo(cx+80,cy-105+i*52); ctx.stroke();
+    }
+    ctx.lineWidth=8;
+    ctx.beginPath(); ctx.moveTo(cx+178,cy+150); ctx.lineTo(cx+255,cy+34); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx+168,cy+128); ctx.lineTo(cx+150,cy+158); ctx.lineTo(cx+190,cy+150); ctx.closePath(); ctx.stroke();
+  }else if(kind===2){ // 咖啡杯
+    ctx.beginPath(); ctx.ellipse(cx,cy-88,118,26,0,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx-106,cy-70);
+    ctx.quadraticCurveTo(cx-96,cy+110,cx,cy+122);
+    ctx.quadraticCurveTo(cx+96,cy+110,cx+106,cy-70);
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx+132,cy+8,52,-1.15,1.15); ctx.stroke();
+    ctx.lineWidth=5;
+    for(let i=0;i<3;i++){
+      ctx.beginPath();
+      ctx.moveTo(cx-40+i*40,cy-150);
+      ctx.bezierCurveTo(cx-58+i*40,cy-180,cx-18+i*40,cy-200,cx-34+i*40,cy-230);
+      ctx.stroke();
+    }
+  }else{ // 日历和勾
+    ctx.strokeRect(cx-190,cy-150,380,305);
+    ctx.beginPath(); ctx.moveTo(cx-190,cy-88); ctx.lineTo(cx+190,cy-88); ctx.stroke();
+    ctx.lineWidth=5;
+    for(let i=0;i<4;i++){
+      ctx.beginPath(); ctx.moveTo(cx-130+i*88,cy-60); ctx.lineTo(cx-130+i*88,cy+110); ctx.stroke();
+    }
+    ctx.beginPath(); ctx.moveTo(cx-190,cy-15); ctx.lineTo(cx+190,cy-15); ctx.stroke();
+    // 顶上的两个环
+    for(let i=0;i<2;i++){
+      ctx.beginPath(); ctx.arc(cx-70+i*140,cy-160,16,0,Math.PI*2); ctx.stroke();
+    }
+    ctx.lineWidth=10;
+    ctx.beginPath(); ctx.moveTo(cx-80,cy+50); ctx.lineTo(cx-18,cy+105); ctx.lineTo(cx+95,cy-30); ctx.stroke();
+  }
+
+  ctx.font='600 20px "Noto Sans CJK SC","PingFang SC",sans-serif';
+  ctx.fillStyle='rgba(255,255,255,.78)';
+  ctx.fillText('演示照片 · 点开可看大图',56,548);
+  return c.toDataURL('image/jpeg',0.72);
+}
+
+/* =========================================================
+   5. 示例数据
+   ========================================================= */
+async function seedDemo(){
+  const base=new Date();
+  const rows=[
+    {off:0,time:timeAgo(45),text:'把「今日流水账」的表单和照片预览先跑通',n:2,label:'晨间记录'},
+    {off:0,time:timeAgo(20),text:'对了一遍导出备份的字段，照片也能一起打包',n:1,label:'导出联调'},
+    {off:0,time:timeAgo(5),text:'把今天的记录导出成 CSV，核对了一遍字段',n:1,label:'导出核对'},
+    {off:-1,time:'10:10',text:'画好日历里的事件按钮，点开能看照片',n:1,label:'日历原型'},
+    {off:-2,time:'11:20',text:'把备份结构从 v1 升到 v2，照片单独存',n:1,label:'备份升级'},
+    {off:-3,time:'16:40',text:'整理这周的工作记录，准备做自动测试',n:0,label:'周记录'},
+    {off:-4,time:'15:30',text:'补了 50 多条食物的热量和蛋白',n:0,label:'食物库'},
+    {off:-6,time:'19:10',text:'跑通照片压缩和上传，一次最多 4 张',n:1,label:'照片联调'},
+    {off:-8,time:'10:40',text:'画了周报的第一版草图',n:1,label:'周报草图'},
+    {off:-8,time:'17:20',text:'整理上周的流水记录，补了两条',n:0,label:'补记'},
+    {off:-12,time:'14:00',text:'给导出文件名加上日期时间戳',n:1,label:'导出命名'},
+    {off:-15,time:'09:30',text:'梳理自动测试的 23 个用例',n:0,label:'测试清单'},
+    {off:-20,time:'16:10',text:'搭好流水账页面的骨架',n:0,label:'页面骨架'},
+    {off:-24,time:'11:00',text:'把好料日历的按钮改成事件流',n:0,label:'日历改版'}
+  ];
+  const logs=[];
+  let seq=0;
+  for(const r of rows){
+    const photos=[];
+    for(let i=0;i<r.n;i++){
+      const pid=uid('p');
+      const url=makePlaceholder(seq%4,seq%4); seq++;
+      await PhotoStore.put(pid,url);
+      photos.push({id:pid,w:900,h:600,size:Math.round(url.length*0.75)});
+    }
+    logs.push(makeLog({date:fmtDate(addDays(base,r.off)),time:r.time,text:r.text,photos,createdAt:Date.now()+(r.off*86400000),demo:true}));
+  }
+  appState.logs=logs;
+  appState.foods=[
+    makeMeal({date:todayStr(),time:'08:10',foodId:'doujiang',qty:1,amount:3,meal:'早餐',demo:true}),
+    makeMeal({date:todayStr(),time:'08:10',foodId:'youtiao',qty:1,amount:3,meal:'早餐',demo:true}),
+    makeMeal({date:todayStr(),time:'12:30',foodId:'zhujiaofan',qty:1,amount:18,meal:'午餐',demo:true})
+  ];
+  appState.seeded=true;
+  appState.foodSeeded=true;
+  saveState();
+}
+
+/* =========================================================
+   6. 渲染
+   ========================================================= */
+let currentTab='today';
+let calCursor=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+let selectedDate=todayStr();
+let draftPhotos=[];
+let detailLogId=null;
+let lbState=null;
+let testState={running:false,results:[],summary:'',duration:0};
+
+const TAB_ORDER=['today','calendar','report','mine'];
+const TAB_VIEW={today:'viewToday',calendar:'viewCalendar',report:'viewReport',mine:'viewMine'};
+function viewEl(tab){ return document.getElementById(TAB_VIEW[tab]); }
+function syncStageHeight(extra){
+  const stage=document.getElementById('stage');
+  if(!stage) return;
+  const list=Array.isArray(extra)?extra:[];
+  let h=0;
+  TAB_ORDER.forEach(t=>{
+    if(t===currentTab || list.indexOf(t)>=0) h=Math.max(h,viewEl(t).offsetHeight);
+  });
+  if(h>0) stage.style.height=h+'px';
+}
+function applyPager(index,animate){
+  const pager=document.getElementById('pager');
+  if(!pager) return;
+  pager.style.transition=animate?'transform .32s cubic-bezier(.22,.8,.3,1)':'none';
+  pager.style.transform='translateX(-'+(index*25)+'%)';
+}
+function switchTab(tab,animate=true){
+  if(TAB_ORDER.indexOf(tab)<0) return;
+  const old=currentTab;
+  const oldEl=viewEl(old), newEl=viewEl(tab);
+  const same=old===tab;
+  currentTab=tab;
+  const fab=document.getElementById('fabBar');
+  if(fab) fab.hidden=tab!=='today';
+  document.querySelector('.app').classList.toggle('has-fab',tab==='today');
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  TAB_ORDER.forEach(t=>viewEl(t).setAttribute('aria-hidden',t===tab?'false':'true'));
+
+  if(tab==='today') renderToday();
+  if(tab==='calendar') renderCalendar();
+  if(tab==='report') renderReport();
+  if(tab==='mine') renderMine();
+
+  if(same){ applyPager(TAB_ORDER.indexOf(tab),false); syncStageHeight(); return; }
+
+  const stage=document.getElementById('stage');
+  stage.style.height=Math.max(oldEl.offsetHeight,newEl.offsetHeight)+'px';
+  requestAnimationFrame(()=>{ applyPager(TAB_ORDER.indexOf(tab),animate); });
+  if(!animate){ applyPager(TAB_ORDER.indexOf(tab),false); syncStageHeight(); }
+  else setTimeout(()=>{ if(currentTab===tab) syncStageHeight(); },350);
+}
+
+function renderAll(){
+  renderToday();
+  renderCalendar();
+  renderReport();
+  renderMine();
+  requestAnimationFrame(syncStageHeight);
+}
+
+function renderToday(){
+  renderFoods();
+  const today=todayStr();
+  const logs=appState.logs.filter(l=>l.date===today).sort(byTime);
+  document.getElementById('todayCount').textContent=logs.length+' 件';
+  const box=document.getElementById('todayLogs');
+  if(!logs.length){
+    box.innerHTML='<div class="empty"><b>今天还没记</b>写一条试试，照片可以后补</div>';
+    return;
+  }
+  box.innerHTML=logs.map(l=>{
+    const thumbs=(l.photos||[]).slice(0,2).map(p=>'<img class="thumb" data-photo-id="'+esc(p.id)+'" src="'+BLANK_IMG+'" alt="">').join('');
+    const extra=(l.photos||[]).length>2?'<span class="mini-chip">+'+(l.photos.length-2)+'</span>':'';
+    return '<button type="button" class="log-row" data-open-log="'+esc(l.id)+'">'+
+      '<span class="log-time">'+esc(l.time)+'</span>'+
+      '<span class="log-main"><b>'+esc(l.text)+'</b><small>'+((l.photos||[]).length?l.photos.length+' 张照片':'没有照片')+'</small></span>'+
+      '<span class="log-thumbs">'+thumbs+extra+'</span>'+
+      '<span class="chev">›</span></button>';
+  }).join('');
+  hydratePhotos(box);
+}
+
+function fmtQty(q){ return q===0.5?'半份':(q===1?'1份':q+'份'); }
+function fmtMoney(n){ return '¥'+(Number(n)||0).toFixed(2); }
+function renderFoods(){
+  const today=todayStr();
+  const meals=dayMeals(today);
+  const total=mealTotals(today);
+  const target=Number(appState.settings.kcalTarget)||1700;
+  const ptarget=Number(appState.settings.proteinTarget)||130;
+  const budget=Number(appState.settings.budget)||50;
+  document.getElementById('foodTarget').textContent=target;
+  document.getElementById('foodProteinTarget').textContent=ptarget;
+  document.getElementById('foodKcal').textContent=total.kcal;
+  document.getElementById('foodProtein').textContent=total.protein;
+  document.getElementById('heroKcal').textContent=total.kcal+'/'+target;
+  document.getElementById('foodCount').textContent=meals.length+' 条';
+
+  document.getElementById('budgetText').textContent=budget;
+  document.getElementById('spendTotal').textContent=fmtMoney(total.amount);
+  document.getElementById('spendLeft').textContent=total.amount>budget
+    ? '超了 '+fmtMoney(total.amount-budget)
+    : '还能花 '+fmtMoney(budget-total.amount);
+  document.getElementById('spendLeft').classList.toggle('over',total.amount>budget);
+  const spendPct=Math.min(100,Math.round(total.amount/budget*100));
+  document.getElementById('ringPct').textContent=spendPct+'%';
+  document.getElementById('spendRing').style.setProperty('--deg',(Math.min(1,total.amount/budget)*360)+'deg');
+
+  const pct=Math.min(100,Math.round(total.kcal/target*100));
+  const bar=document.getElementById('foodBar');
+  bar.style.width=pct+'%';
+  bar.classList.toggle('over',total.kcal>target);
+  document.getElementById('foodLeft').textContent=total.kcal>target
+    ? '超了 '+Math.round(total.kcal-target)+' kcal · 蛋白 '+(total.protein>=ptarget?'够了':'还差 '+Math.round((ptarget-total.protein)*10)/10+'g')
+    : '今天还能吃 '+(target-total.kcal)+' kcal · 蛋白 '+(total.protein>=ptarget?'够了':'还差 '+Math.round((ptarget-total.protein)*10)/10+'g');
+  const box=document.getElementById('todayFoods');
+  if(!meals.length){
+    box.innerHTML='<div class="food-empty">还没记今天的流水，点底部「记一笔」开始</div>';
+    return;
+  }
+  box.innerHTML=meals.map(m=>
+    '<div class="food-row">'+
+      '<span class="emoji">'+esc(m.emoji||'🍽️')+'</span>'+
+      '<span class="name"><b>'+esc(m.name)+'</b><small>'+esc(m.time)+' · '+esc(m.meal||mealOfTime(m.time))+' · 蛋白 '+m.protein+'g</small></span>'+
+      '<span class="num"><b>'+fmtMoney(m.amount)+'</b><small>'+m.kcal+' kcal</small></span>'+
+      '<button type="button" class="food-del" data-del-food="'+esc(m.id)+'" aria-label="删除">×</button>'+
+    '</div>'
+  ).join('');
+}
+
+let pickedFoodId=null;
+let flowMeal='午餐';
+let addMode='flow';
+let amountAuto=true;
+function renderFoodSuggest(){
+  const q=document.getElementById('foodInput').value;
+  const box=document.getElementById('foodSuggest');
+  if(!String(q).trim()){ box.hidden=true; box.innerHTML=''; return; }
+  const list=searchFoods(q);
+  if(!list.length){
+    box.innerHTML='<div class="suggest-empty">没找到，换个叫法试试</div>';
+    box.hidden=false;
+    return;
+  }
+  box.innerHTML=list.map(f=>
+    '<button type="button" class="suggest-item" data-food="'+f.id+'">'+
+      '<span class="s-emoji">'+f.emoji+'</span>'+
+      '<span class="s-main"><b>'+esc(f.name)+'</b><small>'+esc(f.portion)+(f.note?' · '+esc(f.note):'')+' · 蛋白 '+f.protein+'g</small></span>'+
+      '<span class="s-kcal">'+f.kcal+'</span>'+
+    '</button>'
+  ).join('');
+  box.hidden=false;
+}
+function selectFood(id){
+  if(!FOOD_BY_ID[id]) return;
+  pickedFoodId=id;
+  const f=FOOD_BY_ID[id];
+  document.getElementById('foodInput').value=f.name;
+  document.getElementById('foodSuggest').hidden=true;
+  const amount=document.getElementById('foodAmount');
+  amountAuto=true;
+  renderFoodPicked();
+}
+function renderFoodPicked(){
+  const box=document.getElementById('foodPicked');
+  const kcalInput=document.getElementById('foodKcalInput');
+  const proteinLine=document.getElementById('foodProteinLine');
+  if(!pickedFoodId || !FOOD_BY_ID[pickedFoodId]){
+    box.hidden=true;
+    kcalInput.value='';
+    proteinLine.textContent='选食物后自动算蛋白';
+    return;
+  }
+  const f=FOOD_BY_ID[pickedFoodId];
+  const qty=Number(document.getElementById('foodQty').value)||1;
+  if(amountAuto && FOOD_PRICE[f.id]) document.getElementById('foodAmount').value=Math.round(FOOD_PRICE[f.id]*qty*100)/100;
+  box.innerHTML='<span class="picked-emoji">'+f.emoji+'</span>'+
+    '<span class="picked-main"><b>'+esc(f.name)+'</b><small>'+esc(f.portion)+' × '+fmtQty(qty)+(f.note?' · '+esc(f.note):'')+'</small></span>'+
+    '<span class="picked-kcal">'+Math.round(f.kcal*qty)+' kcal<br>蛋白 '+Math.round(f.protein*qty*10)/10+'g</span>';
+  box.hidden=false;
+  kcalInput.value=Math.round(f.kcal*qty);
+  proteinLine.textContent='蛋白 '+Math.round(f.protein*qty*10)/10+'g';
+}
+function setFlowMeal(meal){
+  flowMeal=meal;
+  document.querySelectorAll('#foodMealChips .meal-chip').forEach(b=>b.classList.toggle('active',b.dataset.meal===meal));
+}
+function setAddMode(mode){
+  addMode=mode;
+  document.querySelectorAll('#addSeg .seg').forEach(b=>b.classList.toggle('active',b.dataset.addMode===mode));
+  document.getElementById('addPill').classList.toggle('right',mode==='worklog');
+  document.getElementById('paneFlow').hidden=mode!=='flow';
+  document.getElementById('paneWorklog').hidden=mode!=='worklog';
+  document.getElementById('addSub').textContent=mode==='flow'?'主账记金额，副账记热量':'今天做了什么，配张照片';
+}
+function openAddSheet(mode='flow'){
+  setAddMode(mode);
+  document.getElementById('addSheet').classList.add('show');
+  showMask();
+  if(mode==='worklog'){
+    if(!document.getElementById('logTime').value) document.getElementById('logTime').value=nowTime();
+  }else{
+    renderFoodPicked();
+  }
+}
+function closeAddSheet(){
+  document.getElementById('addSheet').classList.remove('show');
+  if(!document.getElementById('detailSheet').classList.contains('show')) hideMask();
+}
+function resetFoodForm(){
+  pickedFoodId=null;
+  document.getElementById('foodInput').value='';
+  document.getElementById('foodSuggest').hidden=true;
+  document.getElementById('foodQty').value='1';
+  document.getElementById('foodAmount').value='';
+  amountAuto=true;
+  document.getElementById('foodKcalInput').value='';
+  document.getElementById('foodNote').value='';
+  setFlowMeal(mealOfTime(nowTime()));
+  renderFoodPicked();
+}
+
+function renderDraft(){
+  const box=document.getElementById('draftPhotos');
+  box.innerHTML=draftPhotos.map((p,i)=>
+    '<button type="button" class="draft-thumb" data-draft-idx="'+i+'"><img src="'+p.dataUrl+'" alt=""><span class="x">×</span></button>'
+  ).join('');
+  document.getElementById('photoHint').textContent=draftPhotos.length?('已选 '+draftPhotos.length+' / '+MAX_PHOTOS+' 张 · 自动压到 1000px'):('最多 '+MAX_PHOTOS+' 张 · 自动压到 1000px');
+}
+
+function renderCalendar(){
+  const y=calCursor.getFullYear(), m=calCursor.getMonth();
+  document.getElementById('calTitle').textContent=y+'年'+(m+1)+'月';
+  const firstIdx=(new Date(y,m,1).getDay()+6)%7;
+  const days=new Date(y,m+1,0).getDate();
+  const byDate=groupByDate(appState.logs);
+  if(selectedDate.slice(0,7)!==y+'-'+pad2(m+1)){
+    const firstWith=Object.keys(byDate).filter(d=>d.slice(0,7)===y+'-'+pad2(m+1)).sort()[0];
+    selectedDate=firstWith||(y+'-'+pad2(m+1)+'-01');
+  }
+  let cells='';
+  for(let i=0;i<firstIdx;i++) cells+='<div class="cal-cell blank"></div>';
+  for(let d=1;d<=days;d++){
+    const ds=y+'-'+pad2(m+1)+'-'+pad2(d);
+    const n=(byDate[ds]||[]).length;
+    const cls='cal-cell'+(n?' has':'')+(ds===todayStr()?' today':'')+(ds===selectedDate?' sel':'');
+    cells+='<div class="'+cls+'" data-day="'+ds+'"><span>'+d+'</span>'+(n?'<span class="cnt">'+(n>9?'9+':n)+'</span>':'')+'</div>';
+  }
+  document.getElementById('calGrid').innerHTML=cells;
+  renderDayPanel();
+  if(currentTab==='calendar') requestAnimationFrame(syncStageHeight);
+}
+
+function renderDayPanel(){
+  const ds=selectedDate;
+  const logs=appState.logs.filter(l=>l.date===ds).sort(byTime);
+  const d=parseDate(ds);
+  const isToday=ds===todayStr();
+  document.getElementById('dayTitle').textContent=(d.getMonth()+1)+'月'+d.getDate()+'日 · '+weekdayOf(ds)+(isToday?' · 今天':'');
+  document.getElementById('dayCount').textContent=logs.length?logs.length+' 件':'';
+  const box=document.getElementById('dayEvents');
+  if(!logs.length){
+    box.innerHTML='<div class="empty"><b>这天还没有记录</b>回到今日，写一条就会出现在这里</div>';
+    return;
+  }
+  box.innerHTML=logs.map(l=>{
+    const p=(l.photos||[])[0];
+    const thumb=p?'<img class="event-thumb" data-photo-id="'+esc(p.id)+'" src="'+BLANK_IMG+'" alt="">':'<span class="event-noimg">📝</span>';
+    return '<button type="button" class="event-btn" data-open-log="'+esc(l.id)+'">'+
+      '<span class="event-time">'+esc(l.time)+'</span>'+
+      '<span class="event-body"><b>'+esc(l.text)+'</b><small>'+((l.photos||[]).length?l.photos.length+' 张照片':'没有照片')+'</small></span>'+
+      thumb+'<span class="chev">›</span></button>';
+  }).join('');
+  hydratePhotos(box);
+}
+
+let reportPeriod='week';
+let reportOffset=0;
+const SLOT_ORDER=['清晨','上午','中午','下午','晚上','深夜'];
+
+function slotOf(time){
+  const h=parseInt(String(time).slice(0,2),10);
+  if(h<5) return '深夜';
+  if(h<9) return '清晨';
+  if(h<12) return '上午';
+  if(h<14) return '中午';
+  if(h<18) return '下午';
+  if(h<22) return '晚上';
+  return '深夜';
+}
+function rangeFor(days,offset){
+  const end=addDays(new Date(),-offset*days);
+  const start=addDays(end,-(days-1));
+  return {startStr:fmtDate(start),endStr:fmtDate(end),days};
+}
+function logsInRange(r){
+  return appState.logs.filter(l=>l.date>=r.startStr && l.date<=r.endStr);
+}
+function longestStreak(logs){
+  const ds=[...new Set(logs.map(l=>l.date))].sort();
+  let max=0,cur=0,prev=null;
+  for(const d of ds){
+    if(prev && Math.round((parseDate(d)-parseDate(prev))/86400000)===1) cur++;
+    else cur=1;
+    max=Math.max(max,cur);
+    prev=d;
+  }
+  return max;
+}
+function analyzePeriod(logs,days,prevLogs,endStr){
+  const count=logs.length;
+  const activeDays=new Set(logs.map(l=>l.date)).size;
+  let photos=0;
+  logs.forEach(l=>photos+=(l.photos||[]).length);
+  const byDay=groupByDate(logs);
+  const busiest=Object.keys(byDay).map(ds=>({ds,n:byDay[ds].length})).sort((a,b)=> b.n-a.n || b.ds.localeCompare(a.ds))[0]||null;
+  if(busiest) busiest.share=count?busiest.n/count:0;
+
+  const slots={};
+  SLOT_ORDER.forEach(s=>slots[s]=0);
+  logs.forEach(l=>slots[slotOf(l.time)]++);
+  let topSlot={name:'—',n:0,share:0};
+  SLOT_ORDER.forEach(name=>{ if(slots[name]>topSlot.n) topSlot={name,n:slots[name],share:count?slots[name]/count:0}; });
+
+  const weekdayCounts=[0,0,0,0,0,0,0];
+  logs.forEach(l=>weekdayCounts[parseDate(l.date).getDay()]++);
+  const names=['周日','周一','周二','周三','周四','周五','周六'];
+  let weekdayTop={name:'—',n:0,idx:0};
+  weekdayCounts.forEach((n,i)=>{ if(n>weekdayTop.n) weekdayTop={name:names[i],n,idx:i}; });
+
+  const weekend=logs.filter(l=>{ const d=parseDate(l.date).getDay(); return d===0||d===6; }).length;
+  const weekday=count-weekend;
+  const sprintLogs=logs.filter(l=>l.date>=fmtDate(addDays(parseDate(endStr),-6)));
+  const prevCount=prevLogs.length;
+  const delta=count-prevCount;
+  const deltaPct=prevCount?Math.round(delta/prevCount*100):null;
+  const streak=longestStreak(logs);
+
+  return {
+    count,activeDays,photos,byDay,busiest,slots,topSlot,weekdayTop,weekdayCounts,
+    weekend,weekday,
+    weekendShare:count?weekend/count:0,
+    weekdayShare:count?weekday/count:0,
+    photoRate:count?photos/count:0,
+    avgPerActive:activeDays?count/activeDays:0,
+    streak,
+    prevCount,delta,deltaPct,
+    sprint:sprintLogs.length,
+    sprintShare:count?sprintLogs.length/count:0
+  };
+}
+
+function periodTags(m,period){
+  const timeTag=m.count && m.topSlot.share>=0.42 ? m.topSlot.name+'型' : '时段均衡';
+  let dayTag;
+  if(period==='month'){
+    dayTag = m.count && m.weekdayShare>=0.7 ? '工作日型' : (m.count && m.weekendShare>=0.45 ? '周末型' : '节奏均衡');
+  }else{
+    dayTag = m.activeDays>=5 ? '高频型' : (m.activeDays>=3 ? '常规型' : '低频型');
+  }
+  const mediaTag = m.count && m.photoRate>=0.55 ? '图文党' : (m.count && m.photoRate<=0.25 ? '纯文字' : '图文混记');
+  return [timeTag,dayTag,mediaTag];
+}
+
+function buildInsights(m,period){
+  const out=[];
+  if(!m.count) return ['这个周期还没有记录，先记一条，报告才有东西看。'];
+
+  if(period==='week'){
+    if(m.activeDays>=5) out.push(`7 天里记了 ${m.activeDays} 天，节奏很稳。`);
+    else if(m.activeDays>=3) out.push(`7 天里记了 ${m.activeDays} 天，中间断了 ${7-m.activeDays} 天，补一条就顺了。`);
+    else out.push(`7 天只记了 ${m.activeDays} 天，先把每天一条做起来。`);
+
+    if(m.busiest && m.busiest.n>=2) out.push(`${weekdayOf(m.busiest.ds)}最忙，${m.busiest.n} 条，占这周 ${Math.round(m.busiest.share*100)}%。`);
+    if(m.topSlot.share>=0.45 && m.topSlot.n>=2) out.push(`你更常在${m.topSlot.name}记录，${Math.round(m.topSlot.share*100)}% 都落在这个时段。`);
+    if(m.deltaPct!==null && Math.abs(m.deltaPct)>=25) out.push(m.delta>=0?`比前 7 天多记了 ${m.delta} 条，状态在回来。`:`比前 7 天少了 ${Math.abs(m.delta)} 条，别让记录断掉。`);
+    if(out.length<3 && m.count>=4 && m.photoRate<0.5) out.push(`${m.count} 条里只有 ${m.photos} 条带图，回看会少点线索。`);
+    if(out.length<3 && m.streak>=3) out.push(`最长连续 ${m.streak} 天有记录。`);
+  }else{
+    const wp=Math.round(m.weekdayShare*100), ep=Math.round(m.weekendShare*100);
+    if(m.weekdayShare>=0.7) out.push(`工作日占了 ${wp}%，周末基本停更。`);
+    else if(m.weekendShare>=0.45) out.push(`周末占了 ${ep}%，你的节奏比多数人均匀。`);
+    else out.push(`工作日 ${wp}%、周末 ${ep}%，节奏比较平。`);
+
+    if(m.weekdayTop.n>=2) out.push(`${m.weekdayTop.name}最常出现，30 天里记了 ${m.weekdayTop.n} 条。`);
+    if(m.topSlot.share>=0.35) out.push(`${m.topSlot.name}是主力时段，占 ${Math.round(m.topSlot.share*100)}%。`);
+    if(out.length<3 && m.deltaPct!==null && Math.abs(m.deltaPct)>=20) out.push(m.delta>=0?`比前 30 天多记了 ${m.delta} 条。`:`比前 30 天少了 ${Math.abs(m.delta)} 条。`);
+    if(out.length<3 && m.sprintShare>=0.4 && m.count>=5) out.push(`最后 7 天记了 ${m.sprint} 条，占 ${Math.round(m.sprintShare*100)}%，有点月底冲刺。`);
+    if(out.length<3 && m.photoRate<0.5 && m.count>=6) out.push(`${m.count} 条里 ${m.photos} 条带图，图文覆盖率 ${Math.round(m.photoRate*100)}%。`);
+    if(out.length<3 && m.streak>=3) out.push(`最长连续 ${m.streak} 天有记录。`);
+    if(out.length<3) out.push(`这段时间共记了 ${m.count} 条，覆盖 ${m.activeDays} 天。`);
+  }
+  return out.slice(0,3);
+}
+
+function reportHeadHTML(range,m){
+  const label=reportPeriod==='week'?'周报 · 近 7 天':'月报 · 近 30 天';
+  const offsetText=reportOffset>0?` · 往前第 ${reportOffset+1} 段`:'';
+  const delta=m.prevCount
+    ? (m.delta===0
+        ? '<span class="delta-chip">和上期持平</span>'
+        : `<span class="delta-chip ${m.delta>0?'up':'down'}">${m.delta>0?'+':''}${m.delta} 条 · 较上期</span>`)
+    : '<span class="delta-chip">上期没有记录</span>';
+  return '<div class="report-head">'+
+      '<div><span class="eyebrow">'+label+offsetText+'</span><h2>'+esc(fmtMD(range.startStr))+' – '+esc(fmtMD(range.endStr))+'</h2></div>'+
+      '<div class="period-nav"><button data-shift="1" aria-label="更早">‹</button><button data-shift="-1" aria-label="更新"'+(reportOffset===0?' disabled':'')+'>›</button></div>'+
+    '</div>'+
+    '<div class="delta-row">'+delta+'<span class="delta-chip">共 '+m.activeDays+' 天有记录</span></div>';
+}
+
+function weekChartHTML(m,range){
+  const max=Math.max(1,...Object.values(m.byDay).map(x=>x.length));
+  let cells='';
+  for(let i=0;i<7;i++){
+    const d=addDays(parseDate(range.startStr),i);
+    const ds=fmtDate(d);
+    const n=(m.byDay[ds]||[]).length;
+    const h=n?Math.max(8,Math.round(n/max*82)):3;
+    cells+='<button class="wcol" data-day-jump="'+ds+'" aria-label="'+ds+' '+n+' 条">'+
+      '<span class="wval">'+(n||'')+'</span>'+
+      '<span class="wbar'+(n&&n===max?' max':'')+(n?'':' zero')+'" style="height:'+h+'px"></span>'+
+      '<span class="wday'+(ds===todayStr()?' today':'')+'">'+weekdayOf(ds).replace('周','')+'</span></button>';
+  }
+  return cells;
+}
+
+function monthHeatHTML(m,range){
+  let cells='';
+  for(let i=0;i<30;i++){
+    const d=addDays(parseDate(range.startStr),i);
+    const ds=fmtDate(d);
+    const n=(m.byDay[ds]||[]).length;
+    const lv=n===0?'':(n===1?'lv1':(n===2?'lv2':'lv3'));
+    const note=(d.getDate()===1||i===0)?(d.getMonth()+1)+'月':(n?n+'条':'');
+    cells+='<button class="heat-cell '+lv+(ds===todayStr()?' today':'')+'" data-day-jump="'+ds+'"><b>'+d.getDate()+'</b><small>'+note+'</small></button>';
+  }
+  return cells;
+}
+
+function weekdayChartHTML(m,range){
+  const occ=[0,0,0,0,0,0,0];
+  for(let i=0;i<30;i++){
+    const d=addDays(parseDate(range.startStr),i);
+    occ[d.getDay()]++;
+  }
+  const order=[1,2,3,4,5,6,0];
+  const labels=['一','二','三','四','五','六','日'];
+  const vals=order.map(i=>occ[i]?m.weekdayCounts[i]/occ[i]:0);
+  const max=Math.max(1,...vals);
+  return order.map((i,k)=>{
+    const v=vals[k];
+    const h=v?Math.max(5,Math.round(v/max*72)):3;
+    return '<div class="chart-col" style="height:auto"><span class="chart-val">'+(v?v.toFixed(1):'')+'</span>'+
+      '<span class="wd-bar'+(v&&v===max?' max':'')+'" style="height:'+h+'px"></span>'+
+      '<span class="chart-lab">'+labels[k]+'</span></div>';
+  }).join('');
+}
+
+function topDaysHTML(m){
+  const arr=Object.keys(m.byDay).map(ds=>({ds,n:m.byDay[ds].length})).sort((a,b)=> b.n-a.n || b.ds.localeCompare(a.ds)).slice(0,3);
+  if(!arr.length) return '';
+  return arr.map((x,i)=>
+    '<button class="top-day" data-day-jump="'+x.ds+'"><span class="rank">'+(i+1)+'</span>'+
+    '<span class="txt">'+esc(fmtMD(x.ds))+' · '+weekdayOf(x.ds)+'<small>'+x.n+' 条记录</small></span>'+
+    '<span class="n">'+x.n+'</span><span class="chev">›</span></button>'
+  ).join('');
+}
+
+function renderReport(){
+  const days=reportPeriod==='week'?7:30;
+  const range=rangeFor(days,reportOffset);
+  const logs=logsInRange(range);
+  const prev=logsInRange(rangeFor(days,reportOffset+1));
+  const m=analyzePeriod(logs,days,prev,range.endStr);
+  const tags=periodTags(m,reportPeriod);
+  const insights=buildInsights(m,reportPeriod);
+  const title=!m.count ? '还没有形成规律' : (reportPeriod==='week'
+      ? (m.activeDays>=5?'这周很稳':(m.activeDays>=3?'这周还行':'这周有点松'))
+      : tags[0]+' · '+tags[1]);
+
+  let html='<div class="card">'+reportHeadHTML(range,m);
+  html+=reportPeriod==='week'
+    ? '<div class="week-chart">'+weekChartHTML(m,range)+'</div>'
+    : '<div class="heat-grid">'+monthHeatHTML(m,range)+'</div><div class="heat-legend">少<i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i>多</div>';
+  html+='<div class="stat-grid" style="margin-top:12px">'+
+      '<div class="stat-box"><b>'+m.count+'</b><span>条记录</span></div>'+
+      '<div class="stat-box"><b>'+m.activeDays+'<small style="font-size:10px;color:#8B7A66">/'+days+'</small></b><span>覆盖天数</span></div>'+
+      '<div class="stat-box"><b>'+m.photos+'</b><span>张照片</span></div>'+
+    '</div></div>';
+
+  if(reportPeriod==='month'){
+    html+='<div class="card"><div class="card-head"><h3 style="font-size:15px">星期节奏</h3><span class="hint">平均每天条数</span></div><div class="wd-chart">'+weekdayChartHTML(m,range)+'</div></div>';
+  }
+
+  html+='<div class="card insight-card"><div class="insight-head"><div><span class="eyebrow">自动归纳</span><h3>'+esc(title)+'</h3></div><span class="spark">✦</span></div>'+
+    '<div class="tag-row">'+tags.map(t=>'<span class="tag">'+esc(t)+'</span>').join('')+'</div>'+
+    '<ul class="insights">'+insights.map((text,i)=>'<li><span class="dot'+(i===0?' green':'')+'"></span><span>'+esc(text)+'</span></li>').join('')+'</ul>'+
+    '<p class="report-footnote">按记录条数、时段、星期分布和照片覆盖率自动归纳，记录越多越准。</p></div>';
+
+  const top=topDaysHTML(m);
+  if(top){
+    html+='<div class="card"><div class="card-head"><h3 style="font-size:15px">记录最多的日子</h3><span class="hint">点一下跳过去</span></div>'+top+'</div>';
+  }
+
+  document.getElementById('reportBody').innerHTML=html;
+  if(currentTab==='report') requestAnimationFrame(syncStageHeight);
+}
+
+function renderMine(){
+  const st=usageStats(appState.logs);
+  document.getElementById('mineLogs').textContent=appState.logs.length;
+  document.getElementById('mineMeals').textContent=appState.foods.length;
+  document.getElementById('mineMealRange').textContent=appState.foods.length?('今天 '+fmtMoney(mealTotals(todayStr()).amount)+' · '+mealTotals(todayStr()).kcal+' kcal / 蛋白 '+mealTotals(todayStr()).protein+'g'):'还没有单笔流水';
+  document.getElementById('minePhotos').textContent=st.photos;
+  document.getElementById('mineBytes').textContent=fmtBytes(st.bytes);
+  document.getElementById('mineMode').textContent=PhotoStore.mode==='idb'?'IndexedDB · 照片':'本机 localStorage · 照片';
+  document.getElementById('mineRange').textContent=appState.logs.length?('最早 '+(sortLogs(appState.logs)[0].date)+' · 最近 '+(sortLogs(appState.logs).slice(-1)[0].date)):'还没有记录';
+  document.getElementById('backupStats').innerHTML=
+    '<span class="mini-chip">流水账 <b>'+appState.logs.length+'</b></span>'+
+    '<span class="mini-chip">今日流水 <b>'+appState.foods.length+'</b></span>'+
+    '<span class="mini-chip">照片 <b>'+st.photos+'</b></span>'+
+    '<span class="mini-chip">占用 <b>'+fmtBytes(st.bytes)+'</b></span>';
+  renderTestResults();
+  if(currentTab==='mine') requestAnimationFrame(syncStageHeight);
+}
+
+function renderTestResults(){
+  const box=document.getElementById('testResults');
+  if(testState.running){ box.innerHTML='<div class="test-summary">正在跑测试…</div>'; return; }
+  if(!testState.results.length){ box.innerHTML=''; return; }
+  const pass=testState.results.filter(r=>r.ok).length;
+  const all=testState.results.length;
+  const ok=pass===all;
+  box.innerHTML='<div class="test-summary'+(ok?'':' fail')+'"><span>'+(ok?'✓ 全部通过':'✗ 有失败项')+'</span><span>'+pass+'/'+all+' · '+(testState.duration/1000).toFixed(1)+'s</span></div>'+
+    '<ul class="test-list">'+testState.results.map(r=>
+      '<li class="'+(r.ok?'ok':'bad')+'"><span class="ico">'+(r.ok?'✓':'✕')+'</span><span class="nm">'+esc(r.name)+(r.msg?'<span class="msg">'+esc(r.msg)+'</span>':'')+'</span><span class="ms">'+Math.round(r.ms)+'ms</span></li>'
+    ).join('')+'</ul>';
+}
+
+async function hydratePhotos(root){
+  const imgs=(root||document).querySelectorAll('img[data-photo-id]');
+  for(const img of imgs){
+    if(img.dataset.loaded==='1') continue;
+    const id=img.dataset.photoId;
+    const url=await PhotoStore.get(id);
+    if(url){ img.src=url; img.dataset.loaded='1'; }
+    else { img.classList.add('broken'); }
+  }
+}
+
+/* =========================================================
+   7. 交互
+   ========================================================= */
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toast._tm);
+  toast._tm=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function showMask(){ document.getElementById('mask').classList.add('show'); }
+function hideMask(){ document.getElementById('mask').classList.remove('show'); }
+
+async function openDetail(id){
+  const log=appState.logs.find(l=>l.id===id);
+  if(!log) return;
+  detailLogId=id;
+  const photos=log.photos||[];
+  const photoHtml=photos.length?('<div class="sheet-photos">'+photos.map((p,i)=>
+    '<figure class="sheet-photo" data-lb-index="'+i+'"><img data-photo-id="'+esc(p.id)+'" src="'+BLANK_IMG+'" alt=""><figcaption>'+(i+1)+'/'+photos.length+'</figcaption></figure>'
+  ).join('')+'</div>'):'<div class="no-photo">这条没有照片，补记时可以加</div>';
+  const sheet=document.getElementById('detailSheet');
+  sheet.innerHTML='<div class="sheet-grab"></div>'+
+    '<div class="sheet-head"><div><b>'+esc(fmtMD(log.date))+' · '+weekdayOf(log.date)+'</b><small>'+esc(log.time)+' · 1 条流水</small></div><button class="x-btn" data-close-sheet>×</button></div>'+
+    '<p class="sheet-text">'+esc(log.text)+'</p>'+photoHtml+
+    '<div class="sheet-actions"><button class="btn danger" data-delete-log="'+esc(log.id)+'">删除这条</button><button class="btn ghost" data-close-sheet>关闭</button></div>';
+  sheet.classList.add('show'); showMask();
+  hydratePhotos(sheet);
+}
+
+function closeSheet(){
+  document.getElementById('detailSheet').classList.remove('show');
+  hideMask();
+  detailLogId=null;
+}
+
+async function openLightbox(logId,index){
+  const log=appState.logs.find(l=>l.id===logId);
+  if(!log || !(log.photos||[]).length) return;
+  lbState={logId,index:Math.min(index,log.photos.length-1)};
+  document.getElementById('lightbox').classList.add('show');
+  await paintLightbox();
+}
+async function paintLightbox(){
+  if(!lbState) return;
+  const log=appState.logs.find(l=>l.id===lbState.logId);
+  if(!log) return;
+  const p=log.photos[lbState.index];
+  const url=await PhotoStore.get(p.id);
+  document.getElementById('lbImg').src=url||BLANK_IMG;
+  document.getElementById('lbCount').textContent=(lbState.index+1)+' / '+log.photos.length;
+  document.getElementById('lbCap').textContent=log.date+' '+log.time+' · '+log.text;
+  document.getElementById('lbPrev').style.visibility=log.photos.length>1?'visible':'hidden';
+  document.getElementById('lbNext').style.visibility=log.photos.length>1?'visible':'hidden';
+}
+function moveLightbox(dir){
+  if(!lbState) return;
+  const log=appState.logs.find(l=>l.id===lbState.logId);
+  if(!log) return;
+  lbState.index=(lbState.index+dir+log.photos.length)%log.photos.length;
+  paintLightbox();
+}
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('show');
+  lbState=null;
+}
+
+async function deleteLog(id){
+  const log=appState.logs.find(l=>l.id===id);
+  if(!log) return;
+  if(!confirm('删除这条流水？照片也会一起删掉。')) return;
+  const old=appState.logs;
+  appState.logs=appState.logs.filter(l=>l.id!==id);
+  const orphans=orphanPhotos(old,appState.logs);
+  for(const pid of orphans) await PhotoStore.del(pid);
+  saveState();
+  closeSheet();
+  renderAll();
+  toast('已删除');
+}
+
+async function exportBackup(){
+  toast('正在打包照片…');
+  try{
+    const b=await Backup.build(appState.logs,appState.settings,id=>PhotoStore.get(id),appState.foods);
+    const text=JSON.stringify(b,null,2);
+    const size=new Blob([text]).size;
+    downloadFile(Backup.filename('json'),text,'application/json');
+    toast('已导出 '+b.summary.logs+' 条流水账 / '+b.summary.meals+' 条今日流水 / '+b.summary.photos+' 张照片 / '+fmtBytes(size));
+  }catch(e){ toast('导出失败：'+e.message); }
+}
+
+async function exportCsv(){
+  if(!appState.logs.length) return toast('还没有流水可导出');
+  const csv=Backup.csv(appState.logs);
+  downloadFile('顿顿记账-流水账-'+Backup.stamp()+'.csv',csv,'text/csv');
+  toast('已导出流水账 CSV，Excel 能直接打开');
+}
+
+async function exportFoodCsv(){
+  if(!appState.foods.length) return toast('还没有今日流水可导出');
+  const csv=Backup.foodCsv(appState.foods);
+  downloadFile('顿顿记账-今日流水-'+Backup.stamp()+'.csv',csv,'text/csv');
+  toast('已导出今日流水 CSV');
+}
+
+function downloadFile(name,text,mime){
+  if(window.AndroidBridge && typeof window.AndroidBridge.saveText==='function'){
+    try{ window.AndroidBridge.saveText(name,mime,text); toast('已打开保存位置，选个文件夹存下'); return; }catch(e){}
+  }
+  const blob=new Blob([text],{type:mime+';charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
+async function importBackup(file){
+  try{
+    const text=await file.text();
+    const b=Backup.parse(text);
+    if(!confirm('导入会覆盖当前 '+appState.logs.length+' 条流水账、'+appState.foods.length+' 条今日流水，确定导入 '+b.worklogs.length+' 条流水账、'+b.meals.length+' 条今日流水？')) return;
+    for(const l of appState.logs) for(const p of (l.photos||[])) await PhotoStore.del(p.id);
+    for(const p of b.photos){ if(p.dataUrl) await PhotoStore.put(p.id,p.dataUrl); }
+    appState.logs=b.worklogs;
+    if(b.hasMeals) appState.foods=b.meals;
+    appState.settings=Object.assign({},appState.settings,b.settings||{});
+    if(appState.settings.kcalTarget===1500) appState.settings.kcalTarget=1700;
+    appState.seeded=true;
+    appState.foodSeeded=true;
+    saveState();
+    renderAll();
+    toast(b.hasMeals
+      ? '已恢复 '+b.worklogs.length+' 条流水账、'+b.meals.length+' 条今日流水'
+      : '已恢复 '+b.worklogs.length+' 条流水账；旧备份没有今日流水，原有今日流水保留');
+  }catch(e){ alert('导入失败：'+e.message); }
+}
+
+async function clearAll(){
+  if(!appState.logs.length && !appState.foods.length) return toast('已经是空的');
+  if(!confirm('清空全部流水账、今日流水和照片？建议先导出备份。')) return;
+  for(const l of appState.logs) for(const p of (l.photos||[])) await PhotoStore.del(p.id);
+  appState.logs=[]; appState.foods=[]; appState.seeded=true; appState.foodSeeded=true; saveState();
+  renderAll(); toast('已清空');
+}
+
+async function clearDemo(){
+  const demo=appState.logs.filter(l=>l.demo);
+  if(!demo.length && !appState.foods.some(f=>f.demo)) return toast('没有示例数据了');
+  const old=appState.logs;
+  appState.logs=appState.logs.filter(l=>!l.demo);
+  appState.foods=appState.foods.filter(f=>!f.demo);
+  for(const pid of orphanPhotos(old,appState.logs)) await PhotoStore.del(pid);
+  saveState(); renderAll(); toast('示例已清空，你自己记的还在');
+}
+/* =========================================================
+   8. 自动测试
+   ========================================================= */
+async function runTests(){
+  if(testState.running) return;
+  switchTab('mine');
+  testState={running:true,results:[],summary:'',duration:0};
+  renderTestResults();
+  const t0=performance.now();
+  const add=async(name,fn)=>{
+    const s=performance.now();
+    try{ await fn(); testState.results.push({name,ok:true,ms:performance.now()-s}); }
+    catch(e){ testState.results.push({name,ok:false,ms:performance.now()-s,msg:e.message}); }
+  };
+
+  await add('日期格式化与星期',()=>{
+    if(fmtDate(new Date(2026,11,1))!=='2026-12-01') throw new Error('fmtDate 错误');
+    if(weekdayOf('2026-12-01')!=='周二') throw new Error('weekday 错误');
+  });
+
+  await add('空事项会被拦住',()=>{
+    let ok=false;
+    try{ validateLogInput('   ','09:00'); }catch(e){ ok=true; }
+    if(!ok) throw new Error('空事项没拦住');
+  });
+
+  await add('新增流水字段完整',()=>{
+    const l=makeLog({date:'2026-12-01',time:'09:00',text:'测试一条'});
+    if(!l.id || l.date!=='2026-12-01' || !Array.isArray(l.photos)) throw new Error('字段缺失');
+  });
+
+  await add('流水按时间排序',()=>{
+    const logs=[makeLog({date:'2026-12-01',time:'14:00',text:'c'}),makeLog({date:'2026-12-01',time:'09:00',text:'a'}),makeLog({date:'2026-12-01',time:'11:30',text:'b'})];
+    const sorted=sortLogs(logs);
+    if(sorted.map(x=>x.time).join(',')!=='09:00,11:30,14:00') throw new Error('排序错误');
+  });
+
+  await add('按日期分组',()=>{
+    const logs=[makeLog({date:'2026-12-01',time:'09:00',text:'a'}),makeLog({date:'2026-12-01',time:'10:00',text:'b'}),makeLog({date:'2026-11-30',time:'10:00',text:'c'})];
+    const g=groupByDate(logs);
+    if(!g['2026-12-01'] || g['2026-12-01'].length!==2) throw new Error('分组错误');
+    if(!g['2026-11-30'] || g['2026-11-30'].length!==1) throw new Error('分组错误');
+  });
+
+  await add('照片压缩到 1000px 内',async()=>{
+    const c=document.createElement('canvas'); c.width=1800; c.height=1200;
+    const ctx=c.getContext('2d'); ctx.fillStyle='#D9782D'; ctx.fillRect(0,0,1800,1200);
+    ctx.fillStyle='#FFF'; ctx.font='40px sans-serif'; ctx.fillText('TEST',80,120);
+    const blob=await new Promise(res=>c.toBlob(res,'image/jpeg',0.9));
+    if(!blob) throw new Error('生成测试图失败');
+    const f=new File([blob],'test.jpg',{type:'image/jpeg'});
+    const out=await compressImage(f,1000,0.7);
+    if(Math.max(out.w,out.h)>1000) throw new Error('尺寸超过 1000px');
+    if(out.size>350*1024) throw new Error('压缩后仍然太大');
+  });
+
+  await add('照片存取与删除',async()=>{
+    const id=uid('testp');
+    const url='data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
+    await PhotoStore.put(id,url);
+    const got=await PhotoStore.get(id);
+    if(!got) throw new Error('读不到照片');
+    await PhotoStore.del(id);
+    PhotoStore.cache.delete(id);
+    const after=await PhotoStore.get(id);
+    if(after) throw new Error('删除后还能读到');
+  });
+
+  await add('删记录后找出孤立照片',()=>{
+    const p1={id:'p1'},p2={id:'p2'};
+    const old=[{id:'a',photos:[p1,p2]}];
+    const now=[{id:'a',photos:[p1]}];
+    const dead=orphanPhotos(old,now);
+    if(dead.join(',')!=='p2') throw new Error('孤立照片计算错误');
+  });
+
+  await add('搜“猪”能出猪脚饭',()=>{
+    const list=searchFoods('猪');
+    if(!list.some(f=>f.id==='zhujiaofan')) throw new Error('没有匹配到猪脚饭');
+  });
+
+  await add('半点猪脚饭的热量与蛋白',()=>{
+    const m=makeMeal({date:'2026-12-01',time:'12:30',foodId:'zhujiaofan',qty:0.5});
+    if(m.kcal!==450 || m.protein!==20) throw new Error('换算不对：'+m.kcal+'/'+m.protein);
+  });
+
+  await add('今日流水汇总',()=>{
+    const old=appState.foods;
+    appState.foods=[makeMeal({date:'2099-01-01',time:'09:00',foodId:'jidan',qty:2}),makeMeal({date:'2099-01-01',time:'12:30',foodId:'zhujiaofan',qty:1})];
+    const t=mealTotals('2099-01-01');
+    appState.foods=old;
+    if(t.kcal!==1056 || t.protein!==52) throw new Error('汇总不对：'+JSON.stringify(t));
+  });
+
+  await add('单笔流水金额与餐次',()=>{
+    const old=appState.foods;
+    appState.foods=[makeMeal({date:'2099-01-02',time:'12:30',foodId:'zhujiaofan',qty:1,amount:18,meal:'午餐'})];
+    const t=mealTotals('2099-01-02');
+    const m=appState.foods[0];
+    appState.foods=old;
+    if(m.amount!==18 || m.meal!=='午餐') throw new Error('金额或餐次没存上');
+    if(t.amount!==18) throw new Error('金额汇总不对：'+t.amount);
+  });
+
+  await add('底部记一笔双入口',()=>{
+    if(!document.getElementById('btnAddFlow') || !document.getElementById('addSheet')) throw new Error('底部入口缺失');
+    if(document.querySelectorAll('#addSeg [data-add-mode]').length!==2) throw new Error('弹层切换入口不是两个');
+    if(!document.getElementById('paneFlow') || !document.getElementById('paneWorklog')) throw new Error('两个 pane 缺失');
+  });
+
+  await add('今日流水备份能往返',async()=>{
+    const meals=[makeMeal({date:'2026-12-01',time:'12:30',foodId:'zhujiaofan',qty:1,amount:18,meal:'午餐',note:'少饭'})];
+    const b=await Backup.build([],{budget:50},async()=>null,meals);
+    const p=Backup.parse(JSON.stringify(b));
+    if(b.summary.meals!==1 || p.meals.length!==1 || p.meals[0].kcal!==900) throw new Error('饮食备份不对');
+    if(p.meals[0].amount!==18 || p.meals[0].meal!=='午餐' || p.meals[0].note!=='少饭') throw new Error('金额/餐次/备注没保住');
+  });
+
+  await add('今日流水 CSV 含金额',()=>{
+    const meals=[makeMeal({date:'2026-12-01',time:'12:30',foodId:'zhujiaofan',qty:1,amount:18,meal:'午餐',note:'少饭'})];
+    const csv=Backup.foodCsv(meals);
+    if(!csv.includes('金额元') || !csv.includes('18.00') || !csv.includes('午餐')) throw new Error('CSV 字段不对');
+  });
+
+  await add('备份结构正确',async()=>{
+    const logs=[makeLog({date:'2026-12-01',time:'09:00',text:'a'}),makeLog({date:'2026-12-02',time:'10:00',text:'b'})];
+    logs[0].photos=[{id:'p1',w:900,h:600,size:1000}];
+    const b=await Backup.build(logs,{budget:50},async()=> 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=');
+    if(b.app!=='顿顿记账' || b.schema!==3) throw new Error('备份头错误');
+    if(b.summary.logs!==2 || b.summary.photos!==1) throw new Error('统计错误');
+    if(b.data.worklogs.length!==2) throw new Error('流水数量错误');
+  });
+
+  await add('备份能被解析回来',async()=>{
+    const logs=[makeLog({date:'2026-12-01',time:'09:00',text:'a'}),makeLog({date:'2026-12-02',time:'10:00',text:'b,b'})];
+    const b=await Backup.build(logs,{budget:50},async()=>null);
+    const parsed=Backup.parse(JSON.stringify(b));
+    if(parsed.worklogs.length!==2) throw new Error('解析后数量不对');
+    if(parsed.worklogs[1].text!=='b,b') throw new Error('文本被改坏');
+  });
+
+  await add('CSV 逗号引号换行转义',()=>{
+    const logs=[makeLog({date:'2026-12-01',time:'09:00',text:'今天,做了"测试"\n第二行'})];
+    const csv=Backup.csv(logs);
+    if(!csv.includes('"今天,做了""测试""\n第二行"')) throw new Error('CSV 转义不对');
+    if(!csv.startsWith('\uFEFF')) throw new Error('CSV 缺 BOM');
+  });
+
+  await add('容量统计与照片计数',()=>{
+    const logs=[{id:'a',photos:[{id:'p1',size:1024},{id:'p2',size:2048}]}];
+    const st=usageStats(logs);
+    if(st.photos!==2 || st.bytes!==3072) throw new Error('统计不对');
+  });
+
+  await add('周报区间正好 7 天',()=>{
+    const r=rangeFor(7,0);
+    if(r.endStr!==todayStr()) throw new Error('结束日不是今天');
+    if(Math.round((parseDate(r.endStr)-parseDate(r.startStr))/86400000)!==6) throw new Error('区间不是 7 天');
+  });
+
+  await add('周期统计条数与最忙日',()=>{
+    const t=todayStr(), y=fmtDate(addDays(new Date(),-1));
+    const logs=[makeLog({date:t,time:'09:00',text:'a'}),makeLog({date:t,time:'14:00',text:'b'}),makeLog({date:y,time:'10:00',text:'c'})];
+    const m=analyzePeriod(logs,7,[],t);
+    if(m.count!==3 || m.activeDays!==2) throw new Error('条数或覆盖天数不对');
+    if(!m.busiest || m.busiest.n!==2) throw new Error('最忙日不对');
+  });
+
+  await add('规律最多 3 条且不为空',()=>{
+    const t=todayStr();
+    const logs=[makeLog({date:t,time:'09:00',text:'a'}),makeLog({date:t,time:'11:00',text:'b'})];
+    const m=analyzePeriod(logs,7,[],t);
+    const ins=buildInsights(m,'week');
+    if(!ins.length || ins.length>3) throw new Error('规律条数不对');
+  });
+
+  await add('连续记录天数计算',()=>{
+    const d0=fmtDate(addDays(new Date(),-2)),d1=fmtDate(addDays(new Date(),-1)),d2=todayStr();
+    const logs=[{date:d0,photos:[]},{date:d1,photos:[]},{date:d2,photos:[]}];
+    if(longestStreak(logs)!==3) throw new Error('连续天数不对');
+  });
+
+  testState.duration=performance.now()-t0;
+  testState.running=false;
+  renderTestResults();
+  if(currentTab==='mine') requestAnimationFrame(syncStageHeight);
+}
+
+/* =========================================================
+   9. 初始化与事件绑定
+   ========================================================= */
+function bindEvents(){
+  document.querySelectorAll('.tab').forEach(btn=>{
+    btn.addEventListener('click',()=>switchTab(btn.dataset.tab));
+  });
+
+  // 时间默认当前
+  document.getElementById('logTime').value=nowTime();
+  document.getElementById('logTime').addEventListener('input',e=>{
+    let v=e.target.value.replace(/[^\d:]/g,'');
+    if(/^\d{4}$/.test(v)) v=v.slice(0,2)+':'+v.slice(2);
+    e.target.value=v;
+  });
+  document.getElementById('logTime').addEventListener('blur',e=>{ e.target.value=normalizeTime(e.target.value); });
+
+  // 底部「记一笔」与弹层
+  document.getElementById('btnAddFlow').addEventListener('click',()=>openAddSheet('flow'));
+  document.getElementById('btnAddWorklog').addEventListener('click',()=>openAddSheet('worklog'));
+  document.getElementById('addSeg').addEventListener('click',e=>{
+    const b=e.target.closest('[data-add-mode]');
+    if(b) setAddMode(b.dataset.addMode);
+  });
+  document.getElementById('addSheet').addEventListener('click',e=>{
+    if(e.target.closest('[data-close-add]')) closeAddSheet();
+  });
+
+  // 单笔流水
+  document.getElementById('foodInput').addEventListener('input',renderFoodSuggest);
+  document.getElementById('foodInput').addEventListener('keydown',e=>{
+    if(e.key!=='Enter') return;
+    e.preventDefault();
+    const list=searchFoods(e.target.value);
+    if(list.length) selectFood(list[0].id);
+  });
+  document.getElementById('foodSuggest').addEventListener('click',e=>{
+    const b=e.target.closest('[data-food]');
+    if(b) selectFood(b.dataset.food);
+  });
+  document.getElementById('foodQty').addEventListener('change',renderFoodPicked);
+  document.getElementById('foodAmount').addEventListener('input',()=>{ amountAuto=false; });
+  document.getElementById('foodMealChips').addEventListener('click',e=>{
+    const b=e.target.closest('[data-meal]');
+    if(b) setFlowMeal(b.dataset.meal);
+  });
+  document.getElementById('foodForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    if(!pickedFoodId) return toast('先输入食物，从下拉里选一个');
+    const qty=Number(document.getElementById('foodQty').value)||1;
+    const amount=Math.round((Number(document.getElementById('foodAmount').value)||0)*100)/100;
+    const kcalRaw=Number(document.getElementById('foodKcalInput').value);
+    const note=document.getElementById('foodNote').value.trim();
+    const meal=makeMeal({
+      date:todayStr(),time:nowTime(),foodId:pickedFoodId,qty,amount,meal:flowMeal,note,
+      kcal:Number.isFinite(kcalRaw)&&kcalRaw>0?kcalRaw:null
+    });
+    appState.foods.push(meal);
+    saveState();
+    resetFoodForm();
+    closeAddSheet();
+    if(currentTab!=='today') switchTab('today',false);
+    renderFoods(); renderMine(); syncStageHeight();
+    toast('存进去了：'+meal.name+' '+fmtMoney(meal.amount)+' · '+meal.kcal+' kcal');
+  });
+  document.getElementById('todayFoods').addEventListener('click',e=>{
+    const b=e.target.closest('[data-del-food]');
+    if(!b) return;
+    appState.foods=appState.foods.filter(x=>x.id!==b.dataset.delFood);
+    saveState(); renderFoods(); renderMine(); syncStageHeight();
+    toast('这条流水删掉了');
+  });
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.food-search')) document.getElementById('foodSuggest').hidden=true;
+  });
+  setFlowMeal(mealOfTime(nowTime()));
+
+  document.getElementById('btnPickPhoto').addEventListener('click',()=>document.getElementById('photoInput').click());
+  document.getElementById('photoInput').addEventListener('change',async e=>{
+    const files=[...e.target.files];
+    e.target.value='';
+    if(!files.length) return;
+    const room=MAX_PHOTOS-draftPhotos.length;
+    if(room<=0) return toast('最多 '+MAX_PHOTOS+' 张');
+    for(const f of files.slice(0,room)){
+      try{
+        toast('正在压缩照片…');
+        const out=await compressImage(f,1000,0.7);
+        draftPhotos.push(out);
+        renderDraft();
+      }catch(err){ toast(err.message); }
+    }
+    if(files.length>room) toast('只取前 '+room+' 张');
+  });
+
+  document.getElementById('draftPhotos').addEventListener('click',e=>{
+    const t=e.target.closest('[data-draft-idx]');
+    if(!t) return;
+    draftPhotos.splice(Number(t.dataset.draftIdx),1);
+    renderDraft();
+  });
+
+  document.getElementById('logForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const text=document.getElementById('logText').value;
+    const time=normalizeTime(document.getElementById('logTime').value||nowTime());
+    try{ validateLogInput(text,time); }catch(err){ return toast(err.message); }
+    const photos=[];
+    for(const d of draftPhotos){
+      const pid=uid('p');
+      const ok=await PhotoStore.put(pid,d.dataUrl);
+      if(!ok) return toast('照片存不下了，先导出备份再清一点');
+      photos.push({id:pid,w:d.w,h:d.h,size:d.size});
+    }
+    appState.logs.push(makeLog({date:todayStr(),time,text,photos,createdAt:Date.now()}));
+    saveState();
+    draftPhotos=[]; document.getElementById('logText').value=''; document.getElementById('logTime').value=nowTime();
+    renderDraft(); closeAddSheet();
+    if(currentTab!=='today') switchTab('today',false);
+    renderAll();
+    toast('存进去了，好料日历里能看到');
+  });
+
+  document.getElementById('todayLogs').addEventListener('click',e=>{
+    const t=e.target.closest('[data-open-log]');
+    if(t) openDetail(t.dataset.openLog);
+  });
+
+  // 日历
+  function changeMonth(delta){
+    calCursor=new Date(calCursor.getFullYear(),calCursor.getMonth()+delta,1);
+    const ym=calCursor.getFullYear()+'-'+pad2(calCursor.getMonth()+1);
+    const by=groupByDate(appState.logs);
+    const first=Object.keys(by).filter(d=>d.slice(0,7)===ym).sort()[0];
+    selectedDate=first||(ym+'-01');
+    renderCalendar();
+  }
+  document.getElementById('calPrev').addEventListener('click',()=>changeMonth(-1));
+  document.getElementById('calNext').addEventListener('click',()=>changeMonth(1));
+  document.getElementById('calGrid').addEventListener('click',e=>{
+    const cell=e.target.closest('[data-day]');
+    if(!cell) return;
+    selectedDate=cell.dataset.day;
+    renderCalendar();
+  });
+  document.getElementById('dayEvents').addEventListener('click',e=>{
+    const t=e.target.closest('[data-open-log]');
+    if(t) openDetail(t.dataset.openLog);
+  });
+
+  // 报告：周/月切换、前后周期、跳到某天
+  document.getElementById('reportSeg').addEventListener('click',e=>{
+    const b=e.target.closest('[data-period]');
+    if(!b || b.dataset.period===reportPeriod) return;
+    reportPeriod=b.dataset.period;
+    reportOffset=0;
+    document.querySelectorAll('.seg').forEach(x=>x.classList.toggle('active',x.dataset.period===reportPeriod));
+    document.getElementById('segPill').classList.toggle('right',reportPeriod==='month');
+    renderReport();
+  });
+  document.getElementById('reportBody').addEventListener('click',e=>{
+    const shift=e.target.closest('[data-shift]');
+    if(shift){ reportOffset=Math.max(0,reportOffset+Number(shift.dataset.shift)); renderReport(); return; }
+    const jump=e.target.closest('[data-day-jump]');
+    if(!jump) return;
+    selectedDate=jump.dataset.dayJump;
+    const d=parseDate(selectedDate);
+    calCursor=new Date(d.getFullYear(),d.getMonth(),1);
+    switchTab('calendar');
+  });
+
+  // 我的
+  document.getElementById('btnExport').addEventListener('click',exportBackup);
+  document.getElementById('btnCsv').addEventListener('click',exportCsv);
+  document.getElementById('btnCsvFood').addEventListener('click',exportFoodCsv);
+  document.getElementById('btnImport').addEventListener('click',()=>document.getElementById('importFile').click());
+  document.getElementById('importFile').addEventListener('change',e=>{
+    const f=e.target.files[0]; e.target.value='';
+    if(f) importBackup(f);
+  });
+  document.getElementById('btnRunTest').addEventListener('click',runTests);
+  document.getElementById('btnTestTop').addEventListener('click',runTests);
+  document.getElementById('btnClearDemo').addEventListener('click',clearDemo);
+  document.getElementById('btnClearAll').addEventListener('click',clearAll);
+
+  // 弹层
+  document.getElementById('mask').addEventListener('click',()=>{
+    if(document.getElementById('addSheet').classList.contains('show')) closeAddSheet();
+    else closeSheet();
+  });
+  document.getElementById('detailSheet').addEventListener('click',e=>{
+    if(e.target.closest('[data-close-sheet]')) return closeSheet();
+    const del=e.target.closest('[data-delete-log]');
+    if(del) return deleteLog(del.dataset.deleteLog);
+    const ph=e.target.closest('[data-lb-index]');
+    if(ph && detailLogId) return openLightbox(detailLogId,Number(ph.dataset.lbIndex));
+    e.stopPropagation();
+  });
+
+  // 大图
+  document.getElementById('lbClose').addEventListener('click',closeLightbox);
+  document.getElementById('lbPrev').addEventListener('click',()=>moveLightbox(-1));
+  document.getElementById('lbNext').addEventListener('click',()=>moveLightbox(1));
+  document.getElementById('lightbox').addEventListener('click',e=>{
+    if(e.target.id==='lightbox') closeLightbox();
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){ closeLightbox(); closeSheet(); closeAddSheet(); }
+    if(document.getElementById('lightbox').classList.contains('show')){
+      if(e.key==='ArrowLeft') moveLightbox(-1);
+      if(e.key==='ArrowRight') moveLightbox(1);
+    }
+  });
+
+  bindSwipe();
+  window.addEventListener('resize',()=>syncStageHeight());
+}
+
+function bindSwipe(){
+  const stage=document.getElementById('stage');
+  let st=null;
+
+  stage.addEventListener('touchstart',e=>{
+    if(document.getElementById('detailSheet').classList.contains('show')) return;
+    if(document.getElementById('lightbox').classList.contains('show')) return;
+    if(e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
+    if(e.touches.length!==1) return;
+    const t=e.touches[0];
+    st={x:t.clientX,y:t.clientY,idx:TAB_ORDER.indexOf(currentTab),axis:null,dx:0,t0:Date.now()};
+  },{passive:true});
+
+  stage.addEventListener('touchmove',e=>{
+    if(!st) return;
+    const t=e.touches[0];
+    const dx=t.clientX-st.x, dy=t.clientY-st.y;
+    if(!st.axis){
+      if(Math.abs(dx)<9 && Math.abs(dy)<9) return;
+      st.axis=Math.abs(dx)>Math.abs(dy)*1.25?'x':'y';
+      if(st.axis==='x'){
+        document.getElementById('pager').style.transition='none';
+        document.getElementById('stage').style.transition='none';
+        const next=st.idx+(dx<0?1:-1);
+        if(next>=0 && next<4) syncStageHeight([TAB_ORDER[next]]);
+      }
+    }
+    if(st.axis!=='x') return;
+    e.preventDefault();
+    let d=dx;
+    if((st.idx===0 && d>0) || (st.idx===3 && d<0)) d*=0.28;
+    st.dx=d;
+    document.getElementById('pager').style.transform='translateX(calc(-'+(st.idx*25)+'% + '+d+'px))';
+  },{passive:false});
+
+  const finish=()=>{
+    if(!st) return;
+    const s=st; st=null;
+    const pager=document.getElementById('pager');
+    if(s.axis!=='x'){ syncStageHeight(); return; }
+    const dt=Math.max(1,Date.now()-s.t0);
+    const v=s.dx/dt;
+    let target=s.idx;
+    if(s.dx<-58 || v<-0.35) target=s.idx+1;
+    else if(s.dx>58 || v>0.35) target=s.idx-1;
+    target=Math.max(0,Math.min(3,target));
+
+    pager.style.transition='transform .32s cubic-bezier(.22,.8,.3,1)';
+    pager.style.transform='translateX(-'+(target*25)+'%)';
+    document.getElementById('stage').style.transition='height .3s cubic-bezier(.22,.8,.3,1)';
+
+    if(target!==s.idx){
+      currentTab=TAB_ORDER[target];
+      document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===currentTab));
+      TAB_ORDER.forEach(t=>viewEl(t).setAttribute('aria-hidden',t===currentTab?'false':'true'));
+      if(currentTab==='today') renderToday();
+      if(currentTab==='calendar') renderCalendar();
+      if(currentTab==='report') renderReport();
+      if(currentTab==='mine') renderMine();
+      setTimeout(()=>{ if(currentTab===TAB_ORDER[target]) syncStageHeight(); },350);
+    }else{
+      setTimeout(()=>{ syncStageHeight(); },350);
+    }
+  };
+  stage.addEventListener('touchend',finish);
+  stage.addEventListener('touchcancel',finish);
+}
+
+async function init(){
+  await PhotoStore.init();
+  if(!appState.seeded && !appState.logs.length){
+    await seedDemo();
+  }else if(appState.seeded && !appState.foodSeeded && appState.logs.length && appState.logs.every(l=>l.demo)){
+    appState.foods=[
+      makeMeal({date:todayStr(),time:'08:10',foodId:'doujiang',qty:1,demo:true}),
+      makeMeal({date:todayStr(),time:'08:10',foodId:'youtiao',qty:1,demo:true}),
+      makeMeal({date:todayStr(),time:'12:30',foodId:'zhujiaofan',qty:1,demo:true})
+    ];
+    appState.foodSeeded=true;
+    saveState();
+  }
+  bindEvents();
+  renderAll();
+  applyPager(0,false);
+  // 支持测试时直接打开某个 tab
+  const params=new URLSearchParams(location.search);
+  const tab=params.get('tab');
+  if(tab && ['today','calendar','report','mine'].includes(tab)) switchTab(tab);
+  if(params.get('test')==='1' || location.hash==='#test'){
+    setTimeout(runTests,300);
+  }
+}
+
+init().catch(e=>{
+  console.error(e);
+  toast('初始化失败：'+e.message);
+});
+</script>
+</body>
+</html>
